@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Faith Final Showdown: Tower Rush</title>
+<title>Faith Final Showdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +34,7 @@
   .team h3 { margin:0 0 6px; -webkit-text-stroke:1px var(--ink); paint-order:stroke fill; }
   .chip { display:inline-block; border:3px solid var(--ink); border-radius:999px; padding:2px 10px; margin:2px; background:#fff; color:var(--ink); font-weight:700; font-size:15px; }
   .towers { display:flex; gap:8px; align-items:flex-end; justify-content:center; height:180px; margin-bottom:14px; padding:8px; border:4px solid var(--ink); border-radius:16px; background:linear-gradient(#8fd3ff,#e9f6ff); overflow-x:auto; }
-  body.teacher #tTowers { height:420px; }
+  body.teacher #tTowers.towers { height:420px; }
   body.teacher #tTowers .stack { height:340px; }
   body.teacher #tTowers .blk { height:calc((340px - 2px * var(--goal)) / var(--goal)); }
   .tower { flex:1; min-width:60px; max-width:130px; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
@@ -73,6 +73,20 @@
   .credit a { color:#fff; font-weight:700; text-decoration:none; border-bottom:2px solid rgba(255,255,255,.6); }
   .credit a:hover { border-color:#fff; }
   body { flex-direction:column; }
+  .modes { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:12px; }
+  .mode { text-align:left; font-size:15px; -webkit-text-stroke:0; color:var(--ink); background:#fff; display:flex; flex-direction:column; gap:4px; }
+  .mode b { font-size:20px; }
+  .mode.sel { background:linear-gradient(#ffe07a,var(--yellow)); outline:4px solid #fff; }
+  .lanes { display:flex; flex-direction:column; gap:4px; padding:8px; border:4px solid var(--ink); border-radius:16px; background:repeating-linear-gradient(0deg,#4aa8ff 0 18px,#5cb4ff 18px 36px); margin-bottom:14px; max-height:440px; overflow:auto; }
+  .lane { position:relative; height:30px; border-bottom:2px dashed rgba(255,255,255,.6); }
+  .lane .boat { position:absolute; top:0; transform:translateX(-50%); font-size:22px; transition:left .5s; white-space:nowrap; }
+  .lane .boat small { font-size:12px; font-weight:700; color:#fff; -webkit-text-stroke:.5px var(--ink); paint-order:stroke fill; margin-left:2px; }
+  .lane.mine { background:rgba(255,255,255,.25); border-radius:8px; }
+  .lanes .finish { position:sticky; top:0; text-align:right; font-weight:700; color:#fff; -webkit-text-stroke:1px var(--ink); paint-order:stroke fill; }
+  .grid { display:grid; grid-template-columns:repeat(10,1fr); gap:3px; padding:8px; border:4px solid var(--ink); border-radius:16px; background:#3c7a3c; margin-bottom:8px; }
+  .grid div { aspect-ratio:1; border-radius:5px; background:#7bc96b; border:2px solid rgba(0,0,0,.25); transition:background .3s; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:12px; }
+  body.teacher .grid { max-width:600px; margin-left:auto; margin-right:auto; }
   .hide { display:none !important; }
   .shake { animation:shake .4s; } @keyframes shake { 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
   @media (max-width:560px){ .choices { grid-template-columns:1fr; } .prompt { font-size:22px; } .match { grid-template-columns:1fr; } }
@@ -81,15 +95,15 @@
 <body>
 <div class="panel" id="panel">
   <div class="head">
-    <div class="badge">F</div><h1>Tower Rush</h1>
+    <div class="badge">F</div><h1>Faith Final Showdown</h1>
     <div class="right"><button class="y icon" id="muteBtn" title="Music on/off">♪</button></div>
   </div>
   <div class="body">
 
     <!-- start screen -->
     <section id="home">
-      <div class="big">Faith Final Showdown: Tower Rush</div>
-      <p class="muted" style="margin-top:0">Teams race to stack a tower to the clouds. Every teammate sees different answers, so talk it out! Wrong answers knock a block off, minigames give bonus blocks, and 3 in a row lets you throw a Storm at the leading team.</p>
+      <div class="big">Review games for the Faith 4 final</div>
+      <p class="muted" style="margin-top:0">Your teacher picks the game: Tower Rush, Territory Takeover or Boat Race. Answer questions, win minigames for bonuses, and get 3 in a row to throw a Storm at the leader!</p>
       <div class="row">
         <input id="joinCode" maxlength="4" placeholder="Room code" style="text-transform:uppercase">
         <input id="name" maxlength="16" placeholder="Your name">
@@ -105,10 +119,16 @@
         <div class="sub">Students go to this page, click Join and type the code:</div>
         <div class="code" id="codeShow">----</div>
         <div class="big" id="tCount">0 students</div>
+        <div class="modes" id="modes">
+          <button type="button" class="mode sel" data-mode="tower"><b>🏰 Tower Rush</b><span>Teams stack a tower to the clouds. Wrong answers knock a block off. First to the top wins.</span></button>
+          <button type="button" class="mode" data-mode="territory"><b>🗺️ Territory Takeover</b><span>Teams claim tiles on the map and steal from each other. Most land when time runs out wins.</span></button>
+          <button type="button" class="mode" data-mode="boat"><b>⛵ Boat Race</b><span>Everyone races on their own. Right answers sail you forward, wrong ones spin you in a whirlpool.</span></button>
+        </div>
         <div class="row">
           <select id="teamSize"><option value="2">Teams of 2</option><option value="3" selected>Teams of 3</option><option value="4">Teams of 4</option><option value="5">Teams of 5</option></select>
-          <select id="goal"><option value="10">10 blocks</option><option value="15" selected>15 blocks</option><option value="20">20 blocks</option></select>
-          <select id="miniEvery"><option value="3">Minigame every 3 blocks</option><option value="4" selected>Minigame every 4 blocks</option><option value="5">Minigame every 5 blocks</option><option value="0">No minigames</option></select>
+          <select id="goal"><option value="10">Short race (10)</option><option value="15" selected>Medium race (15)</option><option value="20">Long race (20)</option></select>
+          <select id="mins" class="hide"><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="8">8 minutes</option></select>
+          <select id="miniEvery"><option value="3">Minigame every 3 right answers</option><option value="4" selected>Minigame every 4 right answers</option><option value="5">Minigame every 5 right answers</option><option value="0">No minigames</option></select>
         </div>
         <div class="minipick" id="miniPick"><b>Minigames:</b></div>
         <div class="teams" id="tTeams"></div>
@@ -117,6 +137,7 @@
       <div id="tGame" class="hide">
         <div class="row" style="margin-top:0;align-items:center">
           <div class="big" style="text-align:left" id="tCode2"></div>
+          <div class="big" id="clock" style="flex:0 0 auto"></div>
           <button class="r" id="endBtn" style="flex:0 0 auto">End game</button>
         </div>
         <div class="towers" id="tTowers"></div>
@@ -130,7 +151,7 @@
 
     <!-- student screens -->
     <section id="lobby" class="hide">
-      <div class="big">You're in! Watch the board for your team.</div>
+      <div class="big">You're in! Watch the board.</div>
       <div class="teams" id="lobbyTeams"></div>
       <div class="muted">Waiting for the teacher to start...</div>
     </section>
@@ -202,7 +223,8 @@ let peer, isHost = false, myId = null, myName = "";
 let conns = {}, hostConn = null;
 let players = {};   // teacher: id -> {name}
 let teams = [];     // teacher: [{name,color,members,step,streak,power,q,lock,recent,mini}]
-let goal = 15, miniEvery = 4, running = false;
+let goal = 15, miniEvery = 4, running = false, mode = "tower", tiles = [], endsAt = 0, clockTimer = null;
+const GRID = 60;
 let myTeam = null;
 
 function show(id) { for (const s of ["home", "teacher", "lobby", "play", "over"]) $(s).classList.toggle("hide", s !== id); }
@@ -249,10 +271,10 @@ function schedule() {
     nextT += spb; step16++;
   }
 }
-function startMusic() { if (!musicOn) return; audio(); if (seqTimer) return; nextT = ac.currentTime + 0.05; seqTimer = setInterval(schedule, 40); }
+function startMusic() { if (!isHost || !musicOn) return; audio(); if (seqTimer) return; nextT = ac.currentTime + 0.05; seqTimer = setInterval(schedule, 40); }
 function stopMusic() { clearInterval(seqTimer); seqTimer = null; }
 function sfx(kind) {
-  if (!ac) return; const t = ac.currentTime;
+  if (!isHost || !ac) return; const t = ac.currentTime;
   if (kind === "right") { tone(N(76), t, 0.12, "square", 0.3); tone(N(83), t + 0.08, 0.2, "square", 0.3); }
   if (kind === "wrong") tone(160, t, 0.35, "sawtooth", 0.35, 0.5);
   if (kind === "power") for (let i = 0; i < 5; i++) tone(N(72 + i * 4), t + i * 0.06, 0.12, "square", 0.25);
@@ -265,6 +287,14 @@ function updateMute() { $("muteBtn").textContent = musicOn ? "♪" : "✕"; $("m
 $("muteBtn").onclick = () => { musicOn = !musicOn; localStorage.ffsMusic = musicOn ? "on" : "off"; updateMute(); musicOn ? startMusic() : stopMusic(); };
 updateMute();
 for (const [k, v] of Object.entries(MINIS)) $("miniPick").insertAdjacentHTML("beforeend", `<label><input type="checkbox" value="${k}" checked>${v}</label>`);
+document.querySelectorAll(".mode").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".mode").forEach(x => x.classList.toggle("sel", x === b));
+  mode = b.dataset.mode;
+  $("teamSize").classList.toggle("hide", mode === "boat");
+  $("goal").classList.toggle("hide", mode === "territory");
+  $("mins").classList.toggle("hide", mode !== "territory");
+  makeTeams();
+});
 function enabledMinis() { return [...document.querySelectorAll("#miniPick input:checked")].map(x => x.value); }
 function setTempo(maxStep) { tempo = 116 + Math.round(34 * Math.min(1, maxStep / goal)); }
 
@@ -301,10 +331,14 @@ $("hostBtn").onclick = () => {
 
 function newTeam(i) {
   const [name, color] = TEAM_STYLES[i % TEAM_STYLES.length];
-  return { name: i >= TEAM_STYLES.length ? `${name} ${Math.floor(i / TEAM_STYLES.length) + 1}` : name, color, members: [], step: 0, streak: 0, power: false, q: null, lock: false, recent: [], mini: null };
+  return { name: i >= TEAM_STYLES.length ? `${name} ${Math.floor(i / TEAM_STYLES.length) + 1}` : name, color, members: [], step: 0, streak: 0, correct: 0, power: false, q: null, lock: false, recent: [], mini: null };
 }
 function makeTeams() {
   const ids = shuffle(Object.keys(players));
+  if (mode === "boat") {
+    teams = ids.map((id, i) => ({ ...newTeam(i), name: players[id].name, members: [id], color: TEAM_STYLES[i % TEAM_STYLES.length][1] }));
+    return drawLobby();
+  }
   const n = Math.max(1, Math.ceil(ids.length / +$("teamSize").value));
   const order = shuffle([...Array(n).keys()]);
   teams = order.map(newTeam);
@@ -334,26 +368,29 @@ function hostReceive(from, m) {
     deliver(from, { t: "you", name: nm });
     sfx("join");
     if (running) {
-      const small = teams.reduce((a, b) => (a.members.length <= b.members.length ? a : b));
+      let small;
+      if (mode === "boat") { small = { ...newTeam(teams.length), name: nm, members: [], color: TEAM_STYLES[teams.length % TEAM_STYLES.length][1] }; teams.push(small); }
+      else small = teams.reduce((a, b) => (a.members.length <= b.members.length ? a : b));
       small.members.push(from); log(`${nm} joined ${small.name}`); pushState(); sendQ(small);
       if (small.mini) deliver(from, small.mini.msg);
     } else makeTeams();
   } else if (m.t === "answer" && running && t && !t.lock && !t.mini && t.q && m.qid === t.q.id) {
     t.lock = true;
     if (m.i === t.q.correct) {
-      t.step++; t.streak++;
+      award(t, 1); t.streak++; t.correct++;
       let power = false;
       if (t.streak % 3 === 0 && !t.power) { t.power = true; power = true; }
       toTeam(t, { t: "res", ok: true, by: name, power });
       pushState();
-      if (t.step >= goal) return win(t);
-      if (miniEvery && t.step % miniEvery === 0) setTimeout(() => startMini(t), 900);
+      if (mode !== "territory" && t.step >= goal) return win(t);
+      if (miniEvery && t.correct % miniEvery === 0) setTimeout(() => startMini(t), 900);
       else setTimeout(() => newQ(t), 900);
     } else {
-      t.step = Math.max(0, t.step - 1); t.streak = 0;
-      toTeam(t, { t: "res", ok: false, by: name, answer: t.q.answer });
+      if (mode === "tower") t.step = Math.max(0, t.step - 1);
+      t.streak = 0;
+      toTeam(t, { t: "res", ok: false, by: name, answer: t.q.answer, mode });
       pushState();
-      setTimeout(() => newQ(t), 2600);
+      setTimeout(() => newQ(t), mode === "boat" ? 3500 : 2600); // boat: stuck in a whirlpool a bit longer
     }
   } else if (m.t === "miniDone" && running && t && t.mini && m.mid === t.mini.id) {
     if (m.ok) endMini(t, true, name);
@@ -365,15 +402,35 @@ function hostReceive(from, m) {
     t.power = false;
     toTeam(target, { t: "storm", from: t.name, secs: 5 });
     toTeam(t, { t: "stormSent", to: target.name });
-    log(`🌩 ${t.name} threw a Storm at ${target.name}`);
+    log(`🌩 ${t.name} threw a Storm at ${target.name}`); sfx("storm");
     pushState();
   }
 }
 
+function award(t, n) {
+  if (mode !== "territory") { t.step = Math.min(goal, t.step + n); return; }
+  const me = teams.indexOf(t);
+  const nb = (i) => [i - 10, i + 10, i % 10 ? i - 1 : -1, i % 10 !== 9 ? i + 1 : -1].filter(j => j >= 0 && j < GRID);
+  for (let k = 0; k < n; k++) {
+    const mine = tiles.map((o, i) => (o === me ? i : -1)).filter(i => i >= 0);
+    const edge = new Set(mine.flatMap(nb));
+    let open = [...edge].filter(i => tiles[i] === -1);
+    if (!open.length) open = tiles.map((o, i) => (o === -1 ? i : -1)).filter(i => i >= 0);
+    if (!open.length) open = [...edge].filter(i => tiles[i] !== me);           // map full: steal a neighbour's tile
+    if (!open.length) open = tiles.map((o, i) => (o !== me ? i : -1)).filter(i => i >= 0);
+    if (!open.length) break;
+    const i = pick(open), prev = tiles[i];
+    tiles[i] = me;
+    if (prev >= 0 && teams[prev]) log(`⚔️ ${t.name} stole a tile from ${teams[prev].name}`);
+  }
+  teams.forEach((x, i) => (x.step = tiles.filter(o => o === i).length));
+}
+
 function pushState() {
   const v = teams.map(teamView);
-  toStudents({ t: "state", goal, teams: v });
-  drawTowers($("tTowers"), v, goal);
+  const msg = { t: "state", goal, mode, teams: v, tiles: mode === "territory" ? tiles : null };
+  toStudents(msg);
+  drawBoard($("tTowers"), msg);
   setTempo(Math.max(0, ...teams.map(t => t.step)));
 }
 
@@ -458,17 +515,28 @@ function startMini(t) {
 function endMini(t, ok, by) {
   if (!t.mini) return;
   clearTimeout(t.mini.timer); t.mini = null;
-  if (ok) { t.step = Math.min(goal, t.step + 2); log(`⭐ ${by} won the minigame: +2 blocks for ${t.name}`); }
+  if (ok) { award(t, 2); log(`⭐ ${by} won the minigame: +2 bonus for ${t.name}`); sfx("power"); }
   toTeam(t, { t: "miniEnd", ok, by });
   pushState();
-  if (t.step >= goal) return win(t);
+  if (mode !== "territory" && t.step >= goal) return win(t);
   setTimeout(() => newQ(t), 1800);
 }
 
 $("startBtn").onclick = () => {
   if (!teams.length) { $("tCount").textContent = "Wait for students to join first"; return; }
   goal = +$("goal").value; miniEvery = enabledMinis().length ? +$("miniEvery").value : 0; running = true;
-  for (const t of teams) Object.assign(t, { step: 0, streak: 0, power: false, recent: [], mini: null, lock: false });
+  for (const t of teams) Object.assign(t, { step: 0, streak: 0, correct: 0, power: false, recent: [], mini: null, lock: false });
+  tiles = Array(GRID).fill(-1);
+  clearInterval(clockTimer); $("clock").textContent = "";
+  if (mode === "territory") {
+    endsAt = Date.now() + +$("mins").value * 60000;
+    clockTimer = setInterval(() => {
+      const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+      $("clock").textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+      if (left <= 0) { clearInterval(clockTimer); win(leader()); }
+    }, 250);
+  }
+  startMusic();
   $("feed").innerHTML = ""; log("Game started! Go go go!");
   $("tLobby").classList.add("hide"); $("tOver").classList.add("hide"); $("tGame").classList.remove("hide");
   pushState();
@@ -476,19 +544,23 @@ $("startBtn").onclick = () => {
 };
 function win(t) {
   if (!running) return;
-  running = false;
+  running = false; clearInterval(clockTimer);
   for (const x of teams) { if (x.mini) clearTimeout(x.mini.timer); x.mini = null; }
   sfx("win");
   const v = teams.map(teamView);
-  toStudents({ t: "win", team: t ? t.name : null, color: t ? t.color : "#16132b", goal, teams: v });
-  $("tWin").innerHTML = t ? `<span style="color:${t.color}">${esc(t.name)}</span> reached the clouds and win!` : "Game ended";
+  const doneMsg = { t: "win", team: t ? t.name : null, color: t ? t.color : "#16132b", goal, mode, teams: v, tiles: mode === "territory" ? tiles : null };
+  toStudents(doneMsg);
+  drawBoard($("tTowers"), doneMsg);
+  $("tWin").innerHTML = t ? `<span style="color:${t.color}">${esc(t.name)}</span> ${WIN_TEXT[mode]}` : "It's a tie!";
   log(t ? `🏆 ${t.name} wins!` : "Game ended by teacher");
   $("tOver").classList.remove("hide");
 }
-$("endBtn").onclick = () => {
-  const leader = teams.reduce((a, b) => (b.step > a.step ? b : a), teams[0]);
-  win(leader);
-};
+function leader() { // null = tie
+  const top = Math.max(...teams.map(t => t.step));
+  const best = teams.filter(t => t.step === top);
+  return best.length === 1 ? best[0] : null;
+}
+$("endBtn").onclick = () => win(leader());
 $("againBtn").onclick = () => { $("tOver").classList.add("hide"); $("tGame").classList.add("hide"); $("tLobby").classList.remove("hide"); makeTeams(); };
 
 // ===================== student =====================
@@ -498,7 +570,7 @@ $("joinBtn").onclick = () => {
   if (code.length !== 4) { $("homeMsg").textContent = "Type the 4-letter room code."; return; }
   if (!myName) { $("homeMsg").textContent = "Type your name."; return; }
   localStorage.ffsName = myName;
-  audio(); startMusic();
+  $("muteBtn").classList.add("hide"); // music only plays on the teacher's screen
   $("homeMsg").textContent = "Joining...";
   peer = new Peer();
   peer.on("open", (id) => {
@@ -512,6 +584,26 @@ $("joinBtn").onclick = () => {
 };
 function sendHost(msg) { hostConn?.open && hostConn.send(msg); }
 
+const WIN_TEXT = { tower: "reached the clouds and win!", territory: "rule the map and win!", boat: "crossed the finish line first!" };
+function drawBoard(el, m) {
+  if (m.mode === "boat") return drawLanes(el, m);
+  if (m.mode === "territory") return drawGrid(el, m);
+  el.className = "towers"; drawTowers(el, m.teams, m.goal);
+}
+function drawLanes(el, m) {
+  el.className = "lanes";
+  let list = m.teams.slice().sort((a, b) => b.step - a.step);
+  if (!isHost) { const mine = list.find(t => t.name === myTeam); list = list.slice(0, 5); if (mine && !list.includes(mine)) list.push(mine); }
+  el.innerHTML = `<div class="finish">🏁 finish</div>` + list.map((t, r) => {
+    const pct = 4 + 88 * Math.min(1, t.step / m.goal);
+    return `<div class="lane${t.name === myTeam ? " mine" : ""}"><div class="boat" style="left:${pct}%">${t.step >= m.goal ? "🏆" : "⛵"}<small>${r + 1}. ${esc(t.name)}${t.power ? " ⚡" : ""}</small></div></div>`;
+  }).join("");
+}
+function drawGrid(el, m) {
+  el.className = "";
+  const legend = m.teams.map((t, i) => `<span class="chip" style="background:${t.color};color:#fff;-webkit-text-stroke:.5px #16132b">${esc(t.name)} ${t.step}${t.power ? " ⚡" : ""}</span>`).join("");
+  el.innerHTML = `<div class="grid">${m.tiles.map(o => `<div style="${o >= 0 ? "background:" + m.teams[o].color : ""}"></div>`).join("")}</div><div class="legend">${legend}</div>`;
+}
 function drawTowers(el, list, g) {
   el.innerHTML = "";
   for (const t of list) {
@@ -537,13 +629,13 @@ function handle(m) {
     goal = m.goal;
     const mine = m.teams.find(t => t.members.includes(myName));
     if (mine) myTeam = mine.name;
-    drawTowers($("towers"), m.teams, m.goal);
+    drawBoard($("towers"), m);
     setTempo(Math.max(0, ...m.teams.map(t => t.step)));
     $("stormBtn").classList.toggle("hide", !(mine && mine.power && m.teams.length > 1));
   } else if (m.t === "q") {
     show("play"); endMiniScreen();
     myTeam = m.team;
-    $("teamLine").innerHTML = `You're on <b style="color:${m.color}">${esc(m.team)}</b>` + (m.solo ? "" : " · your teammates have the other answers, talk it out!");
+    $("teamLine").innerHTML = m.solo ? `Sailing as <b style="color:${m.color}">${esc(m.team)}</b>` : `You're on <b style="color:${m.color}">${esc(m.team)}</b> · your teammates have the other answers, talk it out!`;
     $("prompt").textContent = m.prompt; $("hint").textContent = m.hint; $("note").textContent = "";
     $("choices").innerHTML = "";
     if (!m.choices.length) $("note").textContent = "None of the answers are on your screen. Help your team find it!";
@@ -555,13 +647,13 @@ function handle(m) {
     applyStorm();
   } else if (m.t === "res") {
     for (const x of $("choices").children) x.disabled = true;
-    if (m.ok) { $("note").textContent = `${m.by} got it! +1 block`; sfx("right"); if (m.power) { sfx("power"); $("note").textContent += "  ⚡ Storm ready!"; } }
-    else { $("note").textContent = `${m.by} missed. Answer: ${m.answer}`; sfx("wrong"); shake(); }
+    if (m.ok) { $("note").textContent = `${m.by} got it!`; sfx("right"); if (m.power) { sfx("power"); $("note").textContent += "  ⚡ Storm ready!"; } }
+    else { $("note").textContent = `${m.mode === "boat" ? "🌀 Whirlpool! " : ""}${m.by} missed. Answer: ${m.answer}`; sfx("wrong"); shake(); }
   } else if (m.t === "mini") {
     show("play"); startMiniScreen(m);
   } else if (m.t === "miniEnd") {
     endMiniScreen();
-    $("note").textContent = m.ok ? `⭐ ${m.by} won the minigame! +2 blocks` : "Minigame missed. Back to the questions!";
+    $("note").textContent = m.ok ? `⭐ ${m.by} won the minigame! +2 bonus` : "Minigame missed. Back to the questions!";
     m.ok ? sfx("power") : sfx("wrong");
   } else if (m.t === "storm") {
     sfx("storm"); stormUntil = Date.now() + m.secs * 1000; applyStorm();
@@ -572,8 +664,8 @@ function handle(m) {
     $("note").textContent = `🌩 Storm sent to ${m.to}!`; sfx("storm");
   } else if (m.t === "win") {
     endMiniScreen(); show("over"); sfx("win");
-    $("winTitle").innerHTML = m.team ? `<span style="color:${m.color}">${esc(m.team)}</span> reached the clouds and win!` : "Game over";
-    drawTowers($("finalTowers"), m.teams, m.goal);
+    $("winTitle").innerHTML = m.team ? `<span style="color:${m.color}">${esc(m.team)}</span> ${WIN_TEXT[m.mode]}` : "It's a tie!";
+    drawBoard($("finalTowers"), m);
   }
 }
 function shake() { $("panel").classList.remove("shake"); void $("panel").offsetWidth; $("panel").classList.add("shake"); }
