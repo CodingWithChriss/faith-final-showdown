@@ -132,7 +132,7 @@
         <div class="code" id="codeShow">----</div>
         <div class="big" id="tCount">0 students</div>
         <div class="modes" id="modes">
-          <button type="button" class="mode sel" data-mode="tower"><b>🏰 Tower Rush</b><span>Teams stack a tower to the clouds. Wrong answers knock a block off. First to the top wins.</span></button>
+          <button type="button" class="mode sel" data-mode="tower"><b>🏰 Tower Rush</b><span>Teams stack a tower to the clouds. One wrong answer topples the whole tower! First to the top wins.</span></button>
           <button type="button" class="mode" data-mode="territory"><b>🗺️ Territory Takeover</b><span>Teams claim tiles on the map and steal from each other. Most land when time runs out wins.</span></button>
           <button type="button" class="mode" data-mode="boat"><b>⛵ Boat Race</b><span>Everyone races on their own. Right answers sail you forward, wrong ones spin you in a whirlpool.</span></button>
         </div>
@@ -474,9 +474,10 @@ function hostReceive(from, m) {
       if (miniEvery && t.correct % miniEvery === 0) setTimeout(() => startMini(t), 900);
       else setTimeout(() => newQ(t), 900);
     } else {
-      if (mode === "tower") t.step = Math.max(0, t.step - 1);
+      if (mode === "tower") t.step = 0; // one wrong answer topples the whole tower
       t.streak = 0;
       toTeam(t, { t: "res", ok: false, by: name, answer: t.q.answer, mode });
+      if (mode === "tower") log(`💥 ${t.name}'s tower fell!`);
       pushState();
       setTimeout(() => newQ(t), mode === "boat" ? 3500 : 2600); // boat: stuck in a whirlpool a bit longer
     }
@@ -758,7 +759,7 @@ function handle(m) {
   } else if (m.t === "res") {
     for (const x of $("choices").children) x.disabled = true;
     if (m.ok) { $("note").textContent = `${m.by} got it!`; sfx("right"); if (m.power) { sfx("power"); $("note").textContent += "  ⚡ Storm ready!"; } }
-    else { $("note").textContent = `${m.mode === "boat" ? "🌀 Whirlpool! " : ""}${m.by} missed. Answer: ${m.answer}`; sfx("wrong"); shake(); }
+    else { $("note").textContent = `${m.mode === "boat" ? "🌀 Whirlpool! " : m.mode === "tower" ? "💥 Your tower fell! " : ""}${m.by} missed. Answer: ${m.answer}`; sfx("wrong"); shake(); }
   } else if (m.t === "mini") {
     show("play"); startMiniScreen(m);
   } else if (m.t === "miniEnd") {
