@@ -64,6 +64,15 @@
   .match button { font-size:15px; text-align:left; padding:10px; min-height:56px; line-height:1.2; }
   .match button.sel { outline:5px solid var(--ink); }
   .match button.done { visibility:hidden; }
+  .minipick { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center; }
+  .minipick label { border:3px solid var(--ink); border-radius:999px; padding:6px 12px; background:#fff; font-weight:700; cursor:pointer; user-select:none; }
+  .minipick input { width:auto; margin-right:6px; transform:scale(1.3); }
+  .letters { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0; }
+  .letters button { width:52px; height:52px; padding:0; font-size:24px; }
+  .credit { text-align:center; margin-top:14px; font-size:13px; opacity:.85; }
+  .credit a { color:#fff; font-weight:700; text-decoration:none; border-bottom:2px solid rgba(255,255,255,.6); }
+  .credit a:hover { border-color:#fff; }
+  body { flex-direction:column; }
   .hide { display:none !important; }
   .shake { animation:shake .4s; } @keyframes shake { 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
   @media (max-width:560px){ .choices { grid-template-columns:1fr; } .prompt { font-size:22px; } .match { grid-template-columns:1fr; } }
@@ -101,6 +110,7 @@
           <select id="goal"><option value="10">10 blocks</option><option value="15" selected>15 blocks</option><option value="20">20 blocks</option></select>
           <select id="miniEvery"><option value="3">Minigame every 3 blocks</option><option value="4" selected>Minigame every 4 blocks</option><option value="5">Minigame every 5 blocks</option><option value="0">No minigames</option></select>
         </div>
+        <div class="minipick" id="miniPick"><b>Minigames:</b></div>
         <div class="teams" id="tTeams"></div>
         <div class="row"><button class="p" id="shuffleBtn">Shuffle teams</button><button class="g" id="startBtn">Start game</button></div>
       </div>
@@ -147,6 +157,8 @@
   </div>
 </div>
 
+<div class="credit">Founded by <a href="https://mybusinesspreps.com" target="_blank" rel="noopener">MyBusinessPreps</a></div>
+
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="cards.js"></script>
 <script>
@@ -164,6 +176,27 @@ const VERSES = [
   ["James 1:2-4", "Count it all joy, my brothers, whenever you meet trials of various kinds, for you know that the testing of your faith produces steadfastness. And let steadfastness have its full effect, that you may be perfect and complete, lacking in nothing."],
 ];
 const BTN = ["r", "b", "y", "g"];
+const MINIS = {
+  verse: "Verse Scramble", tf: "True or False Blitz", match: "Match Up",
+  unscramble: "Word Unscramble", missing: "Missing Word", fallacy: "Fallacy Spotter",
+};
+const FALLACIES = [
+  ["You can't trust his argument about the universe, he failed science class.", "Ad Hominem"],
+  ["So you think we should just believe anything anyone says? That's crazy.", "Strawman"],
+  ["If we let students use phones in class, soon nobody will learn anything ever again.", "Slippery Slope"],
+  ["Either you agree with everything I say, or you hate the truth.", "False Dichotomy"],
+  ["He's honest because he always tells the truth.", "Circular Reasoning"],
+  ["My two cousins didn't like that church, so every church must be boring.", "Hasty Generalization"],
+  ["I wore my lucky socks and we won the game, so the socks made us win.", "False Cause"],
+  ["Everything needs a cause, except my idea, which doesn't need one.", "Special Pleading"],
+  ["No true gamer would ever play on a phone.", "No True Scotsman"],
+  ["Nature selected the strongest animals because it wanted them to win.", "Reification"],
+  ["A light feather can't be dark, so it can't be heavy, so feathers can't be dark.", "Equivocation"],
+  ["The universe is like a watch, and my dog is like a watch too, so my dog made the universe.", "False Analogy"],
+  ["That idea came from a guy in the 1800s, so it must be wrong.", "Genetic Fallacy"],
+  ["My favorite YouTuber says this medicine works, so it must be true.", "Faulty Appeal"],
+];
+const SHORT_TERMS = () => CARDS.map(c => c.t).filter(t => /^[A-Za-z ]{4,14}$/.test(t));
 
 let peer, isHost = false, myId = null, myName = "";
 let conns = {}, hostConn = null;
@@ -231,6 +264,8 @@ function sfx(kind) {
 function updateMute() { $("muteBtn").textContent = musicOn ? "♪" : "✕"; $("muteBtn").className = (musicOn ? "y" : "r") + " icon"; }
 $("muteBtn").onclick = () => { musicOn = !musicOn; localStorage.ffsMusic = musicOn ? "on" : "off"; updateMute(); musicOn ? startMusic() : stopMusic(); };
 updateMute();
+for (const [k, v] of Object.entries(MINIS)) $("miniPick").insertAdjacentHTML("beforeend", `<label><input type="checkbox" value="${k}" checked>${v}</label>`);
+function enabledMinis() { return [...document.querySelectorAll("#miniPick input:checked")].map(x => x.value); }
 function setTempo(maxStep) { tempo = 116 + Math.round(34 * Math.min(1, maxStep / goal)); }
 
 // ===================== networking =====================
@@ -368,22 +403,48 @@ function sendQ(t) {
 
 // ---- minigames: whole team plays, the first teammate to finish wins +2 bonus blocks ----
 function makeMini() {
-  const kind = pick(["verse", "tf", "match"]);
+  const kind = pick(enabledMinis());
+  if (kind === "unscramble") {
+    const word = pick(SHORT_TERMS()).toUpperCase();
+    let letters; do { letters = shuffle(word.replace(/ /g, "").split("")); } while (letters.join("") === word.replace(/ /g, "") && word.length > 1);
+    const card = CARDS.find(c => c.t.toUpperCase() === word);
+    return { kind, title: MINIS[kind], how: "Tap the letters to spell the term. Hint: " + card.d.slice(0, 90), answer: word.replace(/ /g, ""), letters, secs: 30 };
+  }
+  if (kind === "missing") {
+    const rounds = [];
+    for (let r = 0; r < 3; r++) {
+      const [ref, text] = pick(VERSES);
+      const words = text.split(" ");
+      let i; do { i = Math.floor(Math.random() * words.length); } while (words[i].replace(/[^A-Za-z]/g, "").length < 4);
+      const clean = (w) => w.replace(/[^A-Za-z']/g, "");
+      const answer = clean(words[i]);
+      const from = Math.max(0, i - 7), to = Math.min(words.length, i + 6);
+      const shown = words.slice(from, to).map((w, k) => (k + from === i ? "_____" : w)).join(" ");
+      const pool = [...new Set(VERSES.flatMap(v => v[1].split(" ")).map(clean).filter(w => w.length >= 4 && w.toLowerCase() !== answer.toLowerCase()))];
+      rounds.push({ ref, shown, options: shuffle([answer, ...shuffle(pool).slice(0, 3)]), answer });
+    }
+    return { kind, title: MINIS[kind], how: "Pick the missing word. Get all 3!", rounds, secs: 30 };
+  }
+  if (kind === "fallacy") {
+    const names = [...new Set(FALLACIES.map(f => f[1]))];
+    const rounds = shuffle(FALLACIES).slice(0, 3).map(([text, answer]) => ({ text, answer, options: shuffle([answer, ...shuffle(names.filter(n => n !== answer)).slice(0, 3)]) }));
+    return { kind, title: MINIS[kind], how: "Name the logical fallacy. Get 2 of 3!", rounds, secs: 35 };
+  }
   if (kind === "verse") {
     const [ref, text] = pick(VERSES);
     const words = text.split(" ");
     const len = Math.min(8, words.length), start = Math.floor(Math.random() * (words.length - len));
-    return { kind, title: "Verse Scramble", how: `Tap the words in order (${ref})`, words: words.slice(start, start + len), secs: 30 };
+    return { kind, title: MINIS.verse, how: `Tap the words in order (${ref})`, words: words.slice(start, start + len), secs: 30 };
   }
   if (kind === "tf") {
     const items = shuffle(CARDS).slice(0, 5).map(c => {
       const truth = Math.random() < 0.5;
       return { term: c.t, def: truth ? c.d : pick(CARDS.filter(o => o !== c)).d, truth };
     });
-    return { kind, title: "True or False Blitz", how: "Does the answer match? Get 4 of 5 right", items, secs: 30 };
+    return { kind, title: MINIS.tf, how: "Does the answer match? Get 4 of 5 right", items, secs: 30 };
   }
   const cards = shuffle(CARDS.filter(c => c.t.length < 40 && c.d.length < 110)).slice(0, 3);
-  return { kind, title: "Match Up", how: "Tap a term, then its meaning", pairs: cards.map(c => [c.t, c.d]), secs: 30 };
+  return { kind, title: MINIS.match, how: "Tap a term, then its meaning", pairs: cards.map(c => [c.t, c.d]), secs: 30 };
 }
 function startMini(t) {
   if (!running) return;
@@ -406,7 +467,7 @@ function endMini(t, ok, by) {
 
 $("startBtn").onclick = () => {
   if (!teams.length) { $("tCount").textContent = "Wait for students to join first"; return; }
-  goal = +$("goal").value; miniEvery = +$("miniEvery").value; running = true;
+  goal = +$("goal").value; miniEvery = enabledMinis().length ? +$("miniEvery").value : 0; running = true;
   for (const t of teams) Object.assign(t, { step: 0, streak: 0, power: false, recent: [], mini: null, lock: false });
   $("feed").innerHTML = ""; log("Game started! Go go go!");
   $("tLobby").classList.add("hide"); $("tOver").classList.add("hide"); $("tGame").classList.remove("hide");
@@ -551,6 +612,26 @@ function startMiniScreen(m) {
       body.innerHTML = `<div class="sub">${i + 1} of ${m.items.length} · ${right} right</div><div class="tf">${esc(it.term)}</div><div class="sub" style="font-size:18px;opacity:1">${esc(it.def)}</div><div class="row"><button class="g" id="tBtn">True</button><button class="r" id="fBtn">False</button></div>`;
       const ans = (v) => { if (v === it.truth) { right++; sfx("right"); } else { sfx("wrong"); shake(); } i++; if (i - right > 1) return finish(false); next(); };
       $("tBtn").onclick = () => ans(true); $("fBtn").onclick = () => ans(false);
+    };
+    next();
+  } else if (m.kind === "unscramble") {
+    let typed = "";
+    body.innerHTML = `<div class="built" id="built" style="justify-content:center;font-size:28px;letter-spacing:4px"></div><div class="letters" id="letters"></div><div class="row"><button class="r" id="undo">Undo</button></div>`;
+    const btns = m.letters.map((L, i) => { const b = document.createElement("button"); b.className = BTN[i % 4]; b.textContent = L;
+      b.onclick = () => { typed += L; b.disabled = true; b.dataset.used = typed.length; $("built").textContent = typed;
+        if (typed.length === m.answer.length) { if (typed === m.answer) { sfx("right"); finish(true); } else { sfx("wrong"); shake(); typed = ""; $("built").textContent = ""; btns.forEach(x => x.disabled = false); } } };
+      $("letters").append(b); return b; });
+    $("undo").onclick = () => { if (!typed) return; const n = typed.length; typed = typed.slice(0, -1); const b = btns.find(x => +x.dataset.used === n); if (b) { b.disabled = false; delete b.dataset.used; } $("built").textContent = typed; };
+  } else if (m.kind === "missing" || m.kind === "fallacy") {
+    let r = 0, right = 0;
+    const need = m.kind === "missing" ? 3 : 2;
+    const next = () => {
+      if (r >= m.rounds.length) return finish(right >= need);
+      const q = m.rounds[r];
+      body.innerHTML = `<div class="sub">${r + 1} of ${m.rounds.length}${m.kind === "missing" ? " · " + esc(q.ref) : ""}</div><div class="tf" style="font-size:20px">${esc(m.kind === "missing" ? q.shown : "“" + q.text + "”")}</div><div class="choices" id="opts"></div>`;
+      q.options.forEach((o, i) => { const b = document.createElement("button"); b.className = BTN[i % 4]; b.textContent = o; b.style.minHeight = "56px";
+        b.onclick = () => { if (o === q.answer) { right++; sfx("right"); } else { sfx("wrong"); shake(); } r++; if ((r - right) > (m.rounds.length - need)) return finish(false); next(); };
+        $("opts").append(b); });
     };
     next();
   } else {
