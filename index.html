@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faith Final Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#16132b; --red:#ef4452; --green:#4fd05a; --yellow:#ffc93c; --blue:#3f8cff; --purple:#a64df5; --bg1:#5b3cf0; --bg2:#ff5fa8; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font-family:Fredoka, system-ui, sans-serif; color:#fff; background:linear-gradient(135deg,var(--bg1),var(--bg2)); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .panel { width:min(760px,100%); background:linear-gradient(#fff,#dfe2f3); color:var(--ink); border:5px solid var(--ink); border-radius:22px; box-shadow:0 8px 0 var(--ink); overflow:hidden; }
+  .head { background:linear-gradient(#ff6b76,var(--red)); border-bottom:5px solid var(--ink); padding:14px 20px; display:flex; align-items:center; gap:12px; }
+  .head h1 { margin:0; font-size:28px; color:#fff; -webkit-text-stroke:1.5px var(--ink); paint-order:stroke fill; }
+  .head .badge { width:40px; height:40px; border:4px solid var(--ink); border-radius:10px; background:#ff9db0; transform:rotate(-8deg); display:grid; place-items:center; font-weight:700; color:#fff; -webkit-text-stroke:1px var(--ink); }
+  .head .right { margin-left:auto; font-weight:700; color:#fff; -webkit-text-stroke:1px var(--ink); paint-order:stroke fill; font-size:20px; }
+  .body { padding:22px; }
+  input, select { font:inherit; font-size:20px; padding:10px 14px; border:4px solid var(--ink); border-radius:14px; width:100%; outline:none; }
+  .row { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:150px; }
+  button { font:inherit; font-size:20px; font-weight:700; color:#fff; -webkit-text-stroke:1px var(--ink); paint-order:stroke fill; border:4px solid var(--ink); border-radius:14px; padding:12px 16px; cursor:pointer; box-shadow:0 5px 0 var(--ink); transition:transform .08s; }
+  button:active { transform:translateY(4px); box-shadow:0 1px 0 var(--ink); }
+  button:disabled { filter:grayscale(1) brightness(.8); cursor:default; }
+  .g { background:linear-gradient(#7be57f,var(--green)); } .b { background:linear-gradient(#73adff,var(--blue)); }
+  .y { background:linear-gradient(#ffe07a,var(--yellow)); } .p { background:linear-gradient(#c784ff,var(--purple)); } .r { background:linear-gradient(#ff8a93,var(--red)); }
+  .code { font-size:56px; font-weight:700; letter-spacing:8px; text-align:center; color:var(--yellow); -webkit-text-stroke:2.5px var(--ink); paint-order:stroke fill; }
+  .players { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+  .chip { border:3px solid var(--ink); border-radius:999px; padding:4px 12px; background:#fff; font-weight:700; }
+  .prompt { font-size:30px; font-weight:700; text-align:center; margin:6px 0 4px; }
+  .sub { text-align:center; opacity:.7; margin-bottom:14px; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .choices button { font-size:17px; min-height:96px; text-align:left; line-height:1.25; }
+  .choices button.right { outline:6px solid #fff; background:linear-gradient(#7be57f,var(--green)); }
+  .choices button.wrong { background:linear-gradient(#777,#555); }
+  .timer { height:16px; border:3px solid var(--ink); border-radius:999px; overflow:hidden; background:#fff; margin-bottom:14px; }
+  .timer i { display:block; height:100%; background:linear-gradient(90deg,var(--green),var(--yellow),var(--red)); width:100%; }
+  .board li { display:flex; justify-content:space-between; border:3px solid var(--ink); border-radius:12px; padding:8px 14px; margin:6px 0; background:#fff; font-weight:700; font-size:20px; }
+  .board ol { padding:0; list-style:none; margin:0; }
+  .board li:nth-child(1) { background:linear-gradient(#ffe07a,var(--yellow)); } .board li:nth-child(2) { background:#e6e9f5; } .board li:nth-child(3) { background:#f3c79b; }
+  .big { font-size:26px; font-weight:700; text-align:center; margin:8px 0; }
+  .muted { opacity:.65; font-size:15px; text-align:center; margin-top:10px; }
+  .hide { display:none !important; }
+  @media (max-width:560px){ .choices { grid-template-columns:1fr; } .prompt { font-size:24px; } }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="head"><div class="badge">F</div><h1>Faith Final Showdown</h1><div class="right" id="hud"></div></div>
+  <div class="body">
+
+    <section id="home">
+      <div class="big">Race your friends on the Faith 4 final!</div>
+      <input id="name" maxlength="16" placeholder="Your name">
+      <div class="row">
+        <button class="g" id="hostBtn">Host a game</button>
+      </div>
+      <div class="row">
+        <input id="joinCode" maxlength="4" placeholder="Room code" style="text-transform:uppercase">
+        <button class="b" id="joinBtn">Join</button>
+      </div>
+      <div class="muted" id="homeMsg"></div>
+    </section>
+
+    <section id="lobby" class="hide">
+      <div class="sub">Room code: friends go to this page and type it in</div>
+      <div class="code" id="codeShow">----</div>
+      <div class="players" id="players"></div>
+      <div id="hostOpts" class="hide">
+        <div class="row">
+          <select id="rounds"><option value="10">10 questions</option><option value="15" selected>15 questions</option><option value="20">20 questions</option><option value="30">30 questions</option></select>
+          <select id="secs"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option></select>
+        </div>
+        <div class="row"><button class="g" id="startBtn">Start!</button></div>
+      </div>
+      <div class="muted" id="lobbyMsg">Waiting for the host to start...</div>
+    </section>
+
+    <section id="question" class="hide">
+      <div class="timer"><i id="bar"></i></div>
+      <div class="sub" id="qnum"></div>
+      <div class="prompt" id="prompt"></div>
+      <div class="sub" id="qhint"></div>
+      <div class="choices" id="choices"></div>
+      <div class="big" id="result"></div>
+    </section>
+
+    <section id="scores" class="hide board">
+      <div class="big" id="scoresTitle">Leaderboard</div>
+      <ol id="boardList"></ol>
+      <div class="row hide" id="againRow"><button class="p" id="againBtn">Play again</button></div>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="cards.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const COLORS = ["r", "b", "y", "g"];
+const PREFIX = "faith-final-showdown-";
+let peer, isHost = false, myId = null, myName = "";
+let conns = {};            // host: peerId -> conn
+let hostConn = null;       // client: conn to host
+let players = {};          // host: id -> {name, score, streak}
+let game = null;           // host state
+let answered = false, timerRAF = null;
+
+function show(id) { for (const s of ["home","lobby","question","scores"]) $(s).classList.toggle("hide", s !== id); }
+function code4() { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ"; return Array.from({length:4}, () => a[Math.floor(Math.random()*a.length)]).join(""); }
+function shuffle(a) { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s) { const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+function getName() { const n = $("name").value.trim(); if (!n) { $("homeMsg").textContent = "Type your name first."; return null; } localStorage.ffsName = n; return n; }
+$("name").value = localStorage.ffsName || "";
+
+// ---------- messaging ----------
+function broadcast(msg) { for (const c of Object.values(conns)) if (c.open) c.send(msg); handle(msg); }
+function sendHost(msg) { if (isHost) hostReceive(myId, msg); else hostConn.send(msg); }
+
+// ---------- host ----------
+$("hostBtn").onclick = () => {
+  myName = getName(); if (!myName) return;
+  isHost = true;
+  const code = code4();
+  $("homeMsg").textContent = "Creating room...";
+  peer = new Peer(PREFIX + code);
+  peer.on("open", (id) => {
+    myId = id;
+    players[id] = { name: myName, score: 0, streak: 0 };
+    $("codeShow").textContent = code;
+    $("hostOpts").classList.remove("hide");
+    $("lobbyMsg").textContent = "Start when everyone's in. You play too!";
+    show("lobby"); pushLobby();
+  });
+  peer.on("connection", (c) => {
+    c.on("data", (m) => hostReceive(c.peer, m));
+    c.on("close", () => { delete conns[c.peer]; delete players[c.peer]; pushLobby(); });
+    conns[c.peer] = c;
+  });
+  peer.on("error", (e) => { $("homeMsg").textContent = e.type === "unavailable-id" ? "Try again (code taken)." : "Connection problem: " + e.type; });
+};
+
+function pushLobby() { broadcast({ t: "lobby", players: Object.values(players).map(p => p.name) }); }
+
+function hostReceive(from, m) {
+  if (m.t === "join") {
+    if (game && game.phase !== "over") { conns[from]?.send({ t: "msg", text: "Game already started, wait for the next one." }); }
+    players[from] = { name: String(m.name).slice(0,16), score: 0, streak: 0 };
+    pushLobby();
+  } else if (m.t === "answer" && game && game.phase === "q" && players[from] && !(from in game.answers)) {
+    game.answers[from] = { idx: m.idx, at: Date.now() };
+    if (Object.keys(game.answers).length >= Object.keys(players).length) endQuestion();
+  }
+}
+
+$("startBtn").onclick = () => {
+  const rounds = +$("rounds").value, secs = +$("secs").value;
+  for (const p of Object.values(players)) { p.score = 0; p.streak = 0; }
+  game = { deck: shuffle(CARDS).slice(0, Math.min(rounds, CARDS.length)), i: -1, secs, phase: "q", answers: {} };
+  nextQuestion();
+};
+
+function makeQuestion(card) {
+  const reverse = Math.random() < 0.35; // sometimes show the definition and ask for the term
+  const others = shuffle(CARDS.filter(c => c !== card)).slice(0, 3);
+  const key = reverse ? "t" : "d";
+  const opts = shuffle([card, ...others]);
+  return { prompt: reverse ? card.d : card.t, hint: reverse ? "Which term matches?" : "Pick the right answer",
+           choices: opts.map(o => o[key]), correct: opts.indexOf(card) };
+}
+
+function nextQuestion() {
+  game.i++;
+  if (game.i >= game.deck.length) return finish();
+  game.q = makeQuestion(game.deck[game.i]);
+  game.answers = {}; game.phase = "q"; game.start = Date.now();
+  broadcast({ t: "q", n: game.i + 1, total: game.deck.length, prompt: game.q.prompt, hint: game.q.hint, choices: game.q.choices, secs: game.secs });
+  clearTimeout(game.timer);
+  game.timer = setTimeout(endQuestion, game.secs * 1000 + 300);
+}
+
+function endQuestion() {
+  if (game.phase !== "q") return;
+  game.phase = "reveal"; clearTimeout(game.timer);
+  const gains = {};
+  for (const [id, p] of Object.entries(players)) {
+    const a = game.answers[id];
+    if (a && a.idx === game.q.correct) {
+      const left = Math.max(0, 1 - (a.at - game.start) / (game.secs * 1000));
+      p.streak++;
+      const g = Math.round(500 + 500 * left) + Math.min(p.streak - 1, 5) * 100;
+      p.score += g; gains[id] = g;
+    } else { p.streak = 0; gains[id] = 0; }
+  }
+  const board = Object.entries(players).map(([id, p]) => ({ id, name: p.name, score: p.score, gain: gains[id], streak: p.streak })).sort((a,b) => b.score - a.score);
+  broadcast({ t: "reveal", correct: game.q.correct, board });
+  setTimeout(() => broadcast({ t: "board", board, last: false }), 2200);
+  setTimeout(nextQuestion, 6000);
+}
+
+function finish() {
+  game.phase = "over";
+  const board = Object.entries(players).map(([id, p]) => ({ id, name: p.name, score: p.score })).sort((a,b) => b.score - a.score);
+  broadcast({ t: "board", board, last: true });
+}
+$("againBtn").onclick = () => { show("lobby"); pushLobby(); };
+
+// ---------- client ----------
+$("joinBtn").onclick = () => {
+  myName = getName(); if (!myName) return;
+  const code = $("joinCode").value.trim().toUpperCase();
+  if (code.length !== 4) { $("homeMsg").textContent = "Room codes are 4 letters."; return; }
+  $("homeMsg").textContent = "Joining...";
+  peer = new Peer();
+  peer.on("open", (id) => {
+    myId = id;
+    hostConn = peer.connect(PREFIX + code, { reliable: true });
+    hostConn.on("open", () => { hostConn.send({ t: "join", name: myName }); $("codeShow").textContent = code; show("lobby"); });
+    hostConn.on("data", handle);
+    hostConn.on("close", () => { show("home"); $("homeMsg").textContent = "The host left the game."; });
+  });
+  peer.on("error", (e) => { $("homeMsg").textContent = e.type === "peer-unavailable" ? "No room with that code." : "Connection problem: " + e.type; });
+};
+
+// ---------- shared screen logic ----------
+function handle(m) {
+  if (m.t === "lobby") {
+    $("players").innerHTML = m.players.map(n => `<span class="chip">${esc(n)}</span>`).join("");
+    if (!isHost || !game || game.phase === "over") { if ($("question").classList.contains("hide") || isHost) {} }
+  } else if (m.t === "msg") {
+    $("lobbyMsg").textContent = m.text;
+  } else if (m.t === "q") {
+    answered = false; show("question");
+    $("qnum").textContent = `Question ${m.n} of ${m.total}`;
+    $("prompt").textContent = m.prompt; $("qhint").textContent = m.hint; $("result").textContent = "";
+    $("choices").innerHTML = "";
+    m.choices.forEach((c, i) => {
+      const b = document.createElement("button"); b.className = COLORS[i]; b.textContent = c;
+      b.onclick = () => { if (answered) return; answered = true; b.style.outline = "6px solid #16132b";
+        for (const x of $("choices").children) x.disabled = x !== b; $("result").textContent = "Locked in!"; sendHost({ t: "answer", idx: i }); };
+      $("choices").append(b);
+    });
+    const end = performance.now() + m.secs * 1000;
+    cancelAnimationFrame(timerRAF);
+    const tick = () => { const f = Math.max(0, (end - performance.now()) / (m.secs * 1000)); $("bar").style.width = (f * 100) + "%"; if (f > 0) timerRAF = requestAnimationFrame(tick); else if (!answered) { answered = true; for (const x of $("choices").children) x.disabled = true; $("result").textContent = "Time's up!"; } };
+    tick();
+  } else if (m.t === "reveal") {
+    cancelAnimationFrame(timerRAF);
+    [...$("choices").children].forEach((b, i) => { b.disabled = true; b.classList.add(i === m.correct ? "right" : "wrong"); });
+    const me = m.board.find(r => r.id === myId);
+    $("result").textContent = me && me.gain ? `Correct! +${me.gain}${me.streak > 1 ? "  (streak " + me.streak + ")" : ""}` : "Not this time";
+    $("hud").textContent = me ? me.score + " pts" : "";
+  } else if (m.t === "board") {
+    show("scores");
+    $("scoresTitle").textContent = m.last ? `${m.board[0]?.name || "Nobody"} wins!` : "Leaderboard";
+    $("boardList").innerHTML = m.board.map((r, i) => `<li><span>${i + 1}. ${esc(r.name)}${r.id === myId ? " (you)" : ""}</span><span>${r.score}</span></li>`).join("");
+    $("againRow").classList.toggle("hide", !(m.last && isHost));
+  }
+}
+</script>
+</body>
+</html>
