@@ -10,7 +10,8 @@
   :root { --ink:#16132b; --red:#ef4452; --green:#4fd05a; --yellow:#ffc93c; --blue:#3f8cff; --purple:#a64df5; }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; font-family:Fredoka, system-ui, sans-serif; color:#fff; background:linear-gradient(135deg,#5b3cf0,#ff5fa8); display:flex; align-items:center; justify-content:center; padding:16px; transition:filter .3s; }
-  .panel { width:min(860px,100%); background:linear-gradient(#fff,#dfe2f3); color:var(--ink); border:5px solid var(--ink); border-radius:22px; box-shadow:0 8px 0 var(--ink); overflow:hidden; }
+  .panel { width:min(880px,100%); background:linear-gradient(#fff,#dfe2f3); color:var(--ink); border:5px solid var(--ink); border-radius:22px; box-shadow:0 8px 0 var(--ink); overflow:hidden; }
+  body.teacher .panel { width:min(1200px,100%); }
   .head { background:linear-gradient(#ff6b76,var(--red)); border-bottom:5px solid var(--ink); padding:12px 18px; display:flex; align-items:center; gap:12px; }
   .head h1 { margin:0; font-size:26px; color:#fff; -webkit-text-stroke:1.5px var(--ink); paint-order:stroke fill; }
   .badge { width:40px; height:40px; border:4px solid var(--ink); border-radius:10px; background:#ff9db0; transform:rotate(-8deg); display:grid; place-items:center; font-weight:700; color:#fff; -webkit-text-stroke:1px var(--ink); }
@@ -25,31 +26,47 @@
   button:disabled { filter:grayscale(1) brightness(.85); cursor:default; }
   .g { background:linear-gradient(#7be57f,var(--green)); } .b { background:linear-gradient(#73adff,var(--blue)); }
   .y { background:linear-gradient(#ffe07a,var(--yellow)); } .p { background:linear-gradient(#c784ff,var(--purple)); } .r { background:linear-gradient(#ff8a93,var(--red)); }
-  .code { font-size:56px; font-weight:700; letter-spacing:8px; text-align:center; color:var(--yellow); -webkit-text-stroke:2.5px var(--ink); paint-order:stroke fill; }
+  .code { font-size:64px; font-weight:700; letter-spacing:10px; text-align:center; color:var(--yellow); -webkit-text-stroke:3px var(--ink); paint-order:stroke fill; }
   .big { font-size:26px; font-weight:700; text-align:center; margin:6px 0; }
   .muted { opacity:.7; font-size:15px; text-align:center; margin-top:10px; }
-  .teams { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin:14px 0; }
+  .teams { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin:14px 0; }
   .team { border:4px solid var(--ink); border-radius:16px; padding:10px; color:#fff; }
   .team h3 { margin:0 0 6px; -webkit-text-stroke:1px var(--ink); paint-order:stroke fill; }
-  .chip { display:inline-block; border:3px solid var(--ink); border-radius:999px; padding:2px 10px; margin:2px; background:#fff; color:var(--ink); font-weight:700; }
-  /* towers */
-  .towers { display:flex; gap:10px; align-items:flex-end; justify-content:center; height:170px; margin-bottom:14px; padding:8px; border:4px solid var(--ink); border-radius:16px; background:linear-gradient(#8fd3ff,#e9f6ff); }
-  .tower { flex:1; max-width:120px; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
-  .tower .stack { width:70%; display:flex; flex-direction:column-reverse; gap:2px; height:120px; justify-content:flex-start; }
+  .chip { display:inline-block; border:3px solid var(--ink); border-radius:999px; padding:2px 10px; margin:2px; background:#fff; color:var(--ink); font-weight:700; font-size:15px; }
+  .towers { display:flex; gap:8px; align-items:flex-end; justify-content:center; height:180px; margin-bottom:14px; padding:8px; border:4px solid var(--ink); border-radius:16px; background:linear-gradient(#8fd3ff,#e9f6ff); overflow-x:auto; }
+  body.teacher #tTowers { height:420px; }
+  body.teacher #tTowers .stack { height:340px; }
+  body.teacher #tTowers .blk { height:calc((340px - 2px * var(--goal)) / var(--goal)); }
+  .tower { flex:1; min-width:60px; max-width:130px; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
+  .tower .stack { width:70%; display:flex; flex-direction:column-reverse; gap:2px; height:120px; }
   .tower .blk { height:calc((120px - 2px * var(--goal)) / var(--goal)); border:2px solid var(--ink); border-radius:4px; }
   .tower .flag { font-size:20px; height:24px; }
   .tower .tn { font-weight:700; font-size:14px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
   .tower.mine .tn { text-decoration:underline; }
+  .feed { border:4px solid var(--ink); border-radius:16px; background:#fff; padding:8px 12px; height:150px; overflow:auto; font-weight:700; }
+  .feed div { padding:2px 0; }
   .prompt { font-size:28px; font-weight:700; text-align:center; margin:4px 0; }
   .sub { text-align:center; opacity:.75; margin-bottom:10px; }
   .choices { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .choices button { font-size:17px; min-height:84px; text-align:left; line-height:1.25; }
-  .choices.storm button { filter:blur(6px) hue-rotate(90deg); pointer-events:none; }
+  .choices.storm button, .mini.storm { filter:blur(6px) hue-rotate(90deg); pointer-events:none; }
   .note { text-align:center; font-weight:700; font-size:20px; min-height:30px; margin-top:12px; }
   .powerRow { display:flex; justify-content:center; margin-top:12px; }
+  .mini { border:4px dashed var(--ink); border-radius:16px; padding:14px; background:#fff7d6; }
+  .mini h2 { margin:0 0 4px; text-align:center; }
+  .minitimer { height:14px; border:3px solid var(--ink); border-radius:999px; overflow:hidden; background:#fff; margin:8px 0 12px; }
+  .minitimer i { display:block; height:100%; background:linear-gradient(90deg,var(--green),var(--yellow),var(--red)); }
+  .words { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; min-height:56px; }
+  .words button { font-size:18px; padding:8px 12px; }
+  .built { min-height:56px; border:3px solid var(--ink); border-radius:12px; background:#fff; padding:8px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:6px; font-weight:700; font-size:18px; }
+  .tf { font-size:22px; font-weight:700; text-align:center; margin:10px 0; }
+  .match { display:grid; grid-template-columns:1fr 1.6fr; gap:10px; }
+  .match button { font-size:15px; text-align:left; padding:10px; min-height:56px; line-height:1.2; }
+  .match button.sel { outline:5px solid var(--ink); }
+  .match button.done { visibility:hidden; }
   .hide { display:none !important; }
   .shake { animation:shake .4s; } @keyframes shake { 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
-  @media (max-width:560px){ .choices { grid-template-columns:1fr; } .prompt { font-size:22px; } }
+  @media (max-width:560px){ .choices { grid-template-columns:1fr; } .prompt { font-size:22px; } .match { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -60,38 +77,63 @@
   </div>
   <div class="body">
 
+    <!-- start screen -->
     <section id="home">
       <div class="big">Faith Final Showdown: Tower Rush</div>
-      <p class="muted" style="margin-top:0">Work with your team to stack a tower to the clouds. Every teammate sees different answers, so talk it out! Wrong answers knock a block off. Get 3 in a row to throw a Storm at the leading team.</p>
-      <input id="name" maxlength="16" placeholder="Your name">
-      <div class="row"><button class="g" id="hostBtn">Host a game</button></div>
+      <p class="muted" style="margin-top:0">Teams race to stack a tower to the clouds. Every teammate sees different answers, so talk it out! Wrong answers knock a block off, minigames give bonus blocks, and 3 in a row lets you throw a Storm at the leading team.</p>
       <div class="row">
         <input id="joinCode" maxlength="4" placeholder="Room code" style="text-transform:uppercase">
-        <button class="b" id="joinBtn">Join</button>
+        <input id="name" maxlength="16" placeholder="Your name">
       </div>
+      <div class="row"><button class="b" id="joinBtn">Join game</button></div>
+      <div class="row"><button class="p" id="hostBtn" style="font-size:16px">I'm the teacher: host a game</button></div>
       <div class="muted" id="homeMsg"></div>
     </section>
 
-    <section id="lobby" class="hide">
-      <div class="sub">Room code: friends open this page and type it in</div>
-      <div class="code" id="codeShow">----</div>
-      <div class="teams" id="lobbyTeams"></div>
-      <div id="hostOpts" class="hide">
+    <!-- teacher dashboard -->
+    <section id="teacher" class="hide">
+      <div id="tLobby">
+        <div class="sub">Students go to this page, click Join and type the code:</div>
+        <div class="code" id="codeShow">----</div>
+        <div class="big" id="tCount">0 students</div>
         <div class="row">
-          <select id="teamCount"><option value="2">2 teams</option><option value="3">3 teams</option><option value="4">4 teams</option><option value="0" selected>Auto teams (about 3 each)</option></select>
-          <select id="goal"><option value="8">8 blocks</option><option value="12" selected>12 blocks</option><option value="16">16 blocks</option></select>
+          <select id="teamSize"><option value="2">Teams of 2</option><option value="3" selected>Teams of 3</option><option value="4">Teams of 4</option><option value="5">Teams of 5</option></select>
+          <select id="goal"><option value="10">10 blocks</option><option value="15" selected>15 blocks</option><option value="20">20 blocks</option></select>
+          <select id="miniEvery"><option value="3">Minigame every 3 blocks</option><option value="4" selected>Minigame every 4 blocks</option><option value="5">Minigame every 5 blocks</option><option value="0">No minigames</option></select>
         </div>
-        <div class="row"><button class="p" id="shuffleBtn">Shuffle teams</button><button class="g" id="startBtn">Start!</button></div>
+        <div class="teams" id="tTeams"></div>
+        <div class="row"><button class="p" id="shuffleBtn">Shuffle teams</button><button class="g" id="startBtn">Start game</button></div>
       </div>
-      <div class="muted" id="lobbyMsg">Waiting for the host to start...</div>
+      <div id="tGame" class="hide">
+        <div class="row" style="margin-top:0;align-items:center">
+          <div class="big" style="text-align:left" id="tCode2"></div>
+          <button class="r" id="endBtn" style="flex:0 0 auto">End game</button>
+        </div>
+        <div class="towers" id="tTowers"></div>
+        <div class="feed" id="feed"></div>
+      </div>
+      <div id="tOver" class="hide">
+        <div class="big" id="tWin"></div>
+        <div class="row"><button class="p" id="againBtn">New game (same students)</button></div>
+      </div>
+    </section>
+
+    <!-- student screens -->
+    <section id="lobby" class="hide">
+      <div class="big">You're in! Watch the board for your team.</div>
+      <div class="teams" id="lobbyTeams"></div>
+      <div class="muted">Waiting for the teacher to start...</div>
     </section>
 
     <section id="play" class="hide">
       <div class="towers" id="towers"></div>
       <div class="sub" id="teamLine"></div>
-      <div class="prompt" id="prompt"></div>
-      <div class="sub" id="hint"></div>
-      <div class="choices" id="choices"></div>
+      <div id="quiz">
+        <div class="prompt" id="prompt"></div>
+        <div class="sub" id="hint"></div>
+        <div class="choices" id="choices"></div>
+      </div>
+      <div id="mini" class="mini hide"></div>
       <div class="note" id="note"></div>
       <div class="powerRow"><button class="p hide" id="stormBtn">Throw a Storm!</button></div>
     </section>
@@ -99,7 +141,7 @@
     <section id="over" class="hide">
       <div class="big" id="winTitle"></div>
       <div class="towers" id="finalTowers"></div>
-      <div class="row hide" id="againRow"><button class="p" id="againBtn">Play again</button></div>
+      <div class="muted">Wait here for the teacher's next game.</div>
     </section>
 
   </div>
@@ -111,32 +153,37 @@
 const $ = (id) => document.getElementById(id);
 const PREFIX = "faith-tower-rush-";
 const TEAM_STYLES = [
-  { name: "Lions", color: "#ef4452" }, { name: "Eagles", color: "#3f8cff" },
-  { name: "Doves", color: "#4fd05a" }, { name: "Lambs", color: "#a64df5" },
-  { name: "Arks", color: "#ff9a2e" }, { name: "Stars", color: "#e3b400" },
+  ["Lions", "#ef4452"], ["Eagles", "#3f8cff"], ["Doves", "#4fd05a"], ["Lambs", "#a64df5"],
+  ["Arks", "#ff9a2e"], ["Stars", "#e3b400"], ["Shepherds", "#18b8a8"], ["Fishers", "#ff5fa8"],
+  ["Prophets", "#7a5cff"], ["Kings", "#c0392b"], ["Psalms", "#2e86de"], ["Shields", "#6ab04c"],
+];
+const VERSES = [
+  ["John 3:20-21", "Everyone who does evil hates the light and will not come into the light for fear that their deeds will be exposed. But whoever lives by the truth comes into the light."],
+  ["Ephesians 4:14-15", "So that we may no longer be children, tossed to and fro by the waves and carried about by every wind of doctrine, by human cunning, by craftiness in deceitful schemes. Rather, speaking the truth in love, we are to grow up in every way into him who is the head, into Christ."],
+  ["Colossians 4:5-6", "Walk in wisdom toward outsiders, making the best use of the time. Let your speech always be gracious, seasoned with salt, so that you may know how you ought to answer each person."],
+  ["James 1:2-4", "Count it all joy, my brothers, whenever you meet trials of various kinds, for you know that the testing of your faith produces steadfastness. And let steadfastness have its full effect, that you may be perfect and complete, lacking in nothing."],
 ];
 const BTN = ["r", "b", "y", "g"];
 
 let peer, isHost = false, myId = null, myName = "";
 let conns = {}, hostConn = null;
-let players = {};   // host: id -> {name}
-let teams = [];     // host: [{name,color,members,step,streak,power,q,lock,recent}]
-let goal = 12, running = false;
-let myTeam = null;  // client-side team index
+let players = {};   // teacher: id -> {name}
+let teams = [];     // teacher: [{name,color,members,step,streak,power,q,lock,recent,mini}]
+let goal = 15, miniEvery = 4, running = false;
+let myTeam = null;
 
-function show(id) { for (const s of ["home", "lobby", "play", "over"]) $(s).classList.toggle("hide", s !== id); }
+function show(id) { for (const s of ["home", "teacher", "lobby", "play", "over"]) $(s).classList.toggle("hide", s !== id); }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
 function code4() { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ"; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(""); }
-function getName() { const n = $("name").value.trim(); if (!n) { $("homeMsg").textContent = "Type your name first."; return null; } localStorage.ffsName = n; return n; }
 $("name").value = localStorage.ffsName || "";
 
-// =============== music + sound (made live with Web Audio, no files) ===============
-let ac = null, master = null, musicOn = localStorage.ffsMusic !== "off", seqTimer = null, step16 = 0, tempo = 118, nextT = 0;
+// ===================== music + sound (Web Audio, no files) =====================
+let ac = null, master = null, musicOn = localStorage.ffsMusic !== "off", seqTimer = null, step16 = 0, tempo = 116, nextT = 0;
 function audio() {
   if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.18; master.connect(ac.destination); }
   if (ac.state === "suspended") ac.resume();
-  return ac;
 }
 function tone(freq, t, dur, type = "square", vol = 0.5, slide = 0) {
   const o = ac.createOscillator(), g = ac.createGain();
@@ -146,7 +193,7 @@ function tone(freq, t, dur, type = "square", vol = 0.5, slide = 0) {
   o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
 }
 function noise(t, dur, vol = 0.3) {
-  const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0);
+  const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
   f.type = "highpass"; f.frequency.value = 6000; s.buffer = b;
@@ -154,8 +201,8 @@ function noise(t, dur, vol = 0.3) {
   s.connect(f); f.connect(g); g.connect(master); s.start(t);
 }
 const N = (n) => 440 * Math.pow(2, (n - 69) / 12);
-// original upbeat loop: I - vi - IV - V in C, bass + arpeggio + hats
-const CHORDS = [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50]];
+let CHORDS = [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50]];   // main loop
+const MINI_CHORDS = [[50, 53, 57], [48, 52, 55], [46, 50, 53], [45, 49, 52]]; // tense minigame loop
 const ARP = [0, 1, 2, 1, 0, 2, 1, 2];
 function schedule() {
   const spb = 60 / tempo / 4;
@@ -174,103 +221,132 @@ function stopMusic() { clearInterval(seqTimer); seqTimer = null; }
 function sfx(kind) {
   if (!ac) return; const t = ac.currentTime;
   if (kind === "right") { tone(N(76), t, 0.12, "square", 0.3); tone(N(83), t + 0.08, 0.2, "square", 0.3); }
-  if (kind === "wrong") { tone(160, t, 0.35, "sawtooth", 0.35, 0.5); }
-  if (kind === "power") { for (let i = 0; i < 5; i++) tone(N(72 + i * 4), t + i * 0.06, 0.12, "square", 0.25); }
+  if (kind === "wrong") tone(160, t, 0.35, "sawtooth", 0.35, 0.5);
+  if (kind === "power") for (let i = 0; i < 5; i++) tone(N(72 + i * 4), t + i * 0.06, 0.12, "square", 0.25);
   if (kind === "storm") { noise(t, 0.8, 0.4); tone(90, t, 0.8, "sawtooth", 0.3, 0.5); }
-  if (kind === "win") { [72, 76, 79, 84, 79, 84].forEach((n, i) => tone(N(n), t + i * 0.14, 0.3, "square", 0.3)); }
+  if (kind === "mini") [60, 67, 72].forEach((n, i) => tone(N(n), t + i * 0.1, 0.18, "triangle", 0.4));
+  if (kind === "win") [72, 76, 79, 84, 79, 84].forEach((n, i) => tone(N(n), t + i * 0.14, 0.3, "square", 0.3));
+  if (kind === "join") tone(N(84), t, 0.1, "sine", 0.3);
 }
 function updateMute() { $("muteBtn").textContent = musicOn ? "♪" : "✕"; $("muteBtn").className = (musicOn ? "y" : "r") + " icon"; }
 $("muteBtn").onclick = () => { musicOn = !musicOn; localStorage.ffsMusic = musicOn ? "on" : "off"; updateMute(); musicOn ? startMusic() : stopMusic(); };
 updateMute();
-function setTempo(maxStep) { tempo = 118 + Math.round(30 * Math.min(1, maxStep / goal)); }
+function setTempo(maxStep) { tempo = 116 + Math.round(34 * Math.min(1, maxStep / goal)); }
 
-// =============== networking helpers ===============
-function deliver(id, msg) { if (id === myId) handle(msg); else if (conns[id]?.open) conns[id].send(msg); }
-function broadcast(msg) { deliver(myId, msg); for (const id in conns) deliver(id, msg); }
-function sendHost(msg) { if (isHost) hostReceive(myId, msg); else hostConn.send(msg); }
+// ===================== networking =====================
+function deliver(id, msg) { if (conns[id]?.open) conns[id].send(msg); }
+function toStudents(msg) { for (const id in conns) deliver(id, msg); }
+function toTeam(t, msg) { for (const id of t.members) deliver(id, msg); }
 
-// =============== host ===============
+// ===================== teacher =====================
 $("hostBtn").onclick = () => {
-  myName = getName(); if (!myName) return;
   audio(); startMusic();
-  isHost = true;
+  isHost = true; document.body.classList.add("teacher");
   const code = code4();
   $("homeMsg").textContent = "Creating room...";
   peer = new Peer(PREFIX + code);
   peer.on("open", (id) => {
-    myId = id; players[id] = { name: myName };
-    $("codeShow").textContent = code;
-    $("hostOpts").classList.remove("hide");
-    $("lobbyMsg").textContent = "Start when everyone's in. You play too!";
-    show("lobby"); makeTeams();
+    myId = id;
+    $("codeShow").textContent = code; $("tCode2").textContent = "Room code: " + code;
+    show("teacher"); makeTeams();
   });
   peer.on("connection", (c) => {
     c.on("data", (m) => hostReceive(c.peer, m));
-    c.on("close", () => { delete conns[c.peer]; delete players[c.peer]; for (const t of teams) t.members = t.members.filter(x => x !== c.peer); if (!running) makeTeams(); else pushState(); });
+    c.on("close", () => {
+      const name = players[c.peer]?.name;
+      delete conns[c.peer]; delete players[c.peer];
+      for (const t of teams) t.members = t.members.filter(x => x !== c.peer);
+      if (running) { log(`${name || "A student"} left`); pushState(); } else makeTeams();
+    });
     conns[c.peer] = c;
   });
+  peer.on("disconnected", () => peer.reconnect());
   peer.on("error", (e) => { $("homeMsg").textContent = e.type === "unavailable-id" ? "Try again (code taken)." : "Connection problem: " + e.type; });
 };
 
+function newTeam(i) {
+  const [name, color] = TEAM_STYLES[i % TEAM_STYLES.length];
+  return { name: i >= TEAM_STYLES.length ? `${name} ${Math.floor(i / TEAM_STYLES.length) + 1}` : name, color, members: [], step: 0, streak: 0, power: false, q: null, lock: false, recent: [], mini: null };
+}
 function makeTeams() {
   const ids = shuffle(Object.keys(players));
-  let n = +$("teamCount").value || Math.max(2, Math.round(ids.length / 3));
-  n = Math.max(1, Math.min(n, ids.length, 6));
-  const styles = shuffle(TEAM_STYLES).slice(0, n);
-  teams = styles.map(s => ({ ...s, members: [], step: 0, streak: 0, power: false, q: null, lock: false, recent: [] }));
+  const n = Math.max(1, Math.ceil(ids.length / +$("teamSize").value));
+  const order = shuffle([...Array(n).keys()]);
+  teams = order.map(newTeam);
   ids.forEach((id, i) => teams[i % n].members.push(id));
-  pushLobby();
+  if (!ids.length) teams = [];
+  drawLobby();
 }
-function pushLobby() { broadcast({ t: "lobby", teams: teams.map(t => ({ name: t.name, color: t.color, members: t.members.map(id => players[id]?.name || "?") })) }); }
+function teamView(t) { return { name: t.name, color: t.color, step: t.step, power: t.power, members: t.members.map(id => players[id]?.name || "?") }; }
+function drawLobby() {
+  const v = teams.map(teamView);
+  $("tCount").textContent = `${Object.keys(players).length} student${Object.keys(players).length === 1 ? "" : "s"}`;
+  $("tTeams").innerHTML = v.map(t => `<div class="team" style="background:${t.color}"><h3>${esc(t.name)}</h3>${t.members.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`).join("");
+  toStudents({ t: "lobby", teams: v });
+}
 $("shuffleBtn").onclick = makeTeams;
-$("teamCount").onchange = makeTeams;
+$("teamSize").onchange = makeTeams;
+
+function log(text) { const d = document.createElement("div"); d.textContent = text; $("feed").prepend(d); }
 
 function hostReceive(from, m) {
+  const t = teams.find(t => t.members.includes(from));
+  const name = players[from]?.name || "Someone";
   if (m.t === "join") {
-    players[from] = { name: String(m.name).slice(0, 16) };
-    if (running) { const t = teams.reduce((a, b) => a.members.length <= b.members.length ? a : b); t.members.push(from); pushState(); sendQ(t); }
-    else makeTeams();
-  } else if (m.t === "answer" && running) {
-    const t = teams.find(t => t.members.includes(from));
-    if (!t || t.lock || !t.q || m.qid !== t.q.id) return;
+    let nm = String(m.name || "Student").slice(0, 16), k = 2;
+    while (Object.values(players).some(p => p.name === nm)) nm = String(m.name).slice(0, 13) + " " + k++;
+    players[from] = { name: nm };
+    deliver(from, { t: "you", name: nm });
+    sfx("join");
+    if (running) {
+      const small = teams.reduce((a, b) => (a.members.length <= b.members.length ? a : b));
+      small.members.push(from); log(`${nm} joined ${small.name}`); pushState(); sendQ(small);
+      if (small.mini) deliver(from, small.mini.msg);
+    } else makeTeams();
+  } else if (m.t === "answer" && running && t && !t.lock && !t.mini && t.q && m.qid === t.q.id) {
     t.lock = true;
-    const name = players[from]?.name || "Someone";
     if (m.i === t.q.correct) {
       t.step++; t.streak++;
       let power = false;
       if (t.streak % 3 === 0 && !t.power) { t.power = true; power = true; }
-      for (const id of t.members) deliver(id, { t: "res", ok: true, by: name, power });
+      toTeam(t, { t: "res", ok: true, by: name, power });
       pushState();
       if (t.step >= goal) return win(t);
-      setTimeout(() => newQ(t), 900);
+      if (miniEvery && t.step % miniEvery === 0) setTimeout(() => startMini(t), 900);
+      else setTimeout(() => newQ(t), 900);
     } else {
       t.step = Math.max(0, t.step - 1); t.streak = 0;
-      for (const id of t.members) deliver(id, { t: "res", ok: false, by: name, answer: t.q.answer });
+      toTeam(t, { t: "res", ok: false, by: name, answer: t.q.answer });
       pushState();
       setTimeout(() => newQ(t), 2600);
     }
-  } else if (m.t === "storm" && running) {
-    const t = teams.find(t => t.members.includes(from));
-    if (!t || !t.power) return;
-    const others = teams.filter(o => o !== t);
+  } else if (m.t === "miniDone" && running && t && t.mini && m.mid === t.mini.id) {
+    if (m.ok) endMini(t, true, name);
+    else { t.mini.failed.add(from); if (t.mini.failed.size >= t.members.length) endMini(t, false); }
+  } else if (m.t === "storm" && running && t && t.power) {
+    const others = teams.filter(o => o !== t && o.members.length);
     if (!others.length) return;
     const target = others.reduce((a, b) => (b.step > a.step ? b : a));
     t.power = false;
-    for (const id of target.members) deliver(id, { t: "storm", from: t.name, secs: 5 });
-    for (const id of t.members) deliver(id, { t: "stormSent", to: target.name });
+    toTeam(target, { t: "storm", from: t.name, secs: 5 });
+    toTeam(t, { t: "stormSent", to: target.name });
+    log(`🌩 ${t.name} threw a Storm at ${target.name}`);
     pushState();
   }
 }
 
 function pushState() {
-  broadcast({ t: "state", goal, teams: teams.map(t => ({ name: t.name, color: t.color, step: t.step, power: t.power, members: t.members.map(id => players[id]?.name || "?") })) });
+  const v = teams.map(teamView);
+  toStudents({ t: "state", goal, teams: v });
+  drawTowers($("tTowers"), v, goal);
+  setTempo(Math.max(0, ...teams.map(t => t.step)));
 }
 
 function newQ(t) {
-  if (!running) return;
-  let pool = CARDS.filter(c => !t.recent.includes(c.t));
-  const card = pool[Math.floor(Math.random() * pool.length)];
-  t.recent.push(card.t); if (t.recent.length > 25) t.recent.shift();
+  if (!running || !t.members.length) return;
+  const pool = CARDS.filter(c => !t.recent.includes(c.t));
+  const card = pick(pool);
+  t.recent.push(card.t); if (t.recent.length > 30) t.recent.shift();
   const reverse = Math.random() < 0.35;
   const n = t.members.length >= 3 ? 6 : 4;
   const others = shuffle(CARDS.filter(c => c !== card)).slice(0, n - 1);
@@ -282,8 +358,7 @@ function newQ(t) {
   sendQ(t);
 }
 function sendQ(t) {
-  if (!t.q) return;
-  // split the answers between teammates: each person only sees some of them
+  if (!t.q || t.mini) return;
   const idx = shuffle(t.q.choices.map((_, i) => i));
   t.members.forEach((id, j) => {
     const mine = idx.filter((_, k) => k % t.members.length === j);
@@ -291,72 +366,128 @@ function sendQ(t) {
   });
 }
 
+// ---- minigames: whole team plays, the first teammate to finish wins +2 bonus blocks ----
+function makeMini() {
+  const kind = pick(["verse", "tf", "match"]);
+  if (kind === "verse") {
+    const [ref, text] = pick(VERSES);
+    const words = text.split(" ");
+    const len = Math.min(8, words.length), start = Math.floor(Math.random() * (words.length - len));
+    return { kind, title: "Verse Scramble", how: `Tap the words in order (${ref})`, words: words.slice(start, start + len), secs: 30 };
+  }
+  if (kind === "tf") {
+    const items = shuffle(CARDS).slice(0, 5).map(c => {
+      const truth = Math.random() < 0.5;
+      return { term: c.t, def: truth ? c.d : pick(CARDS.filter(o => o !== c)).d, truth };
+    });
+    return { kind, title: "True or False Blitz", how: "Does the answer match? Get 4 of 5 right", items, secs: 30 };
+  }
+  const cards = shuffle(CARDS.filter(c => c.t.length < 40 && c.d.length < 110)).slice(0, 3);
+  return { kind, title: "Match Up", how: "Tap a term, then its meaning", pairs: cards.map(c => [c.t, c.d]), secs: 30 };
+}
+function startMini(t) {
+  if (!running) return;
+  const game = makeMini();
+  t.mini = { id: Math.random().toString(36).slice(2), failed: new Set() };
+  t.mini.msg = { t: "mini", mid: t.mini.id, ...game };
+  toTeam(t, t.mini.msg);
+  log(`🎮 ${t.name} started a ${game.title} minigame`);
+  t.mini.timer = setTimeout(() => endMini(t, false), (game.secs + 2) * 1000);
+}
+function endMini(t, ok, by) {
+  if (!t.mini) return;
+  clearTimeout(t.mini.timer); t.mini = null;
+  if (ok) { t.step = Math.min(goal, t.step + 2); log(`⭐ ${by} won the minigame: +2 blocks for ${t.name}`); }
+  toTeam(t, { t: "miniEnd", ok, by });
+  pushState();
+  if (t.step >= goal) return win(t);
+  setTimeout(() => newQ(t), 1800);
+}
+
 $("startBtn").onclick = () => {
-  if (!teams.length) return;
-  goal = +$("goal").value; running = true;
-  for (const t of teams) { t.step = 0; t.streak = 0; t.power = false; t.recent = []; }
+  if (!teams.length) { $("tCount").textContent = "Wait for students to join first"; return; }
+  goal = +$("goal").value; miniEvery = +$("miniEvery").value; running = true;
+  for (const t of teams) Object.assign(t, { step: 0, streak: 0, power: false, recent: [], mini: null, lock: false });
+  $("feed").innerHTML = ""; log("Game started! Go go go!");
+  $("tLobby").classList.add("hide"); $("tOver").classList.add("hide"); $("tGame").classList.remove("hide");
   pushState();
   for (const t of teams) newQ(t);
 };
 function win(t) {
+  if (!running) return;
   running = false;
-  broadcast({ t: "win", team: t.name, color: t.color, goal, teams: teams.map(x => ({ name: x.name, color: x.color, step: x.step, members: x.members.map(id => players[id]?.name || "?") })) });
+  for (const x of teams) { if (x.mini) clearTimeout(x.mini.timer); x.mini = null; }
+  sfx("win");
+  const v = teams.map(teamView);
+  toStudents({ t: "win", team: t ? t.name : null, color: t ? t.color : "#16132b", goal, teams: v });
+  $("tWin").innerHTML = t ? `<span style="color:${t.color}">${esc(t.name)}</span> reached the clouds and win!` : "Game ended";
+  log(t ? `🏆 ${t.name} wins!` : "Game ended by teacher");
+  $("tOver").classList.remove("hide");
 }
-$("againBtn").onclick = () => { show("lobby"); makeTeams(); };
+$("endBtn").onclick = () => {
+  const leader = teams.reduce((a, b) => (b.step > a.step ? b : a), teams[0]);
+  win(leader);
+};
+$("againBtn").onclick = () => { $("tOver").classList.add("hide"); $("tGame").classList.add("hide"); $("tLobby").classList.remove("hide"); makeTeams(); };
 
-// =============== client ===============
+// ===================== student =====================
 $("joinBtn").onclick = () => {
-  myName = getName(); if (!myName) return;
-  audio(); startMusic();
+  myName = $("name").value.trim();
   const code = $("joinCode").value.trim().toUpperCase();
-  if (code.length !== 4) { $("homeMsg").textContent = "Room codes are 4 letters."; return; }
+  if (code.length !== 4) { $("homeMsg").textContent = "Type the 4-letter room code."; return; }
+  if (!myName) { $("homeMsg").textContent = "Type your name."; return; }
+  localStorage.ffsName = myName;
+  audio(); startMusic();
   $("homeMsg").textContent = "Joining...";
   peer = new Peer();
   peer.on("open", (id) => {
     myId = id;
     hostConn = peer.connect(PREFIX + code, { reliable: true });
-    hostConn.on("open", () => { hostConn.send({ t: "join", name: myName }); $("codeShow").textContent = code; show("lobby"); });
+    hostConn.on("open", () => { hostConn.send({ t: "join", name: myName }); show("lobby"); });
     hostConn.on("data", handle);
-    hostConn.on("close", () => { show("home"); $("homeMsg").textContent = "The host left the game."; });
+    hostConn.on("close", () => { show("home"); $("homeMsg").textContent = "The game was closed by the teacher."; });
   });
-  peer.on("error", (e) => { $("homeMsg").textContent = e.type === "peer-unavailable" ? "No room with that code." : "Connection problem: " + e.type; });
+  peer.on("error", (e) => { $("homeMsg").textContent = e.type === "peer-unavailable" ? "No game with that code." : "Connection problem: " + e.type; });
 };
+function sendHost(msg) { hostConn?.open && hostConn.send(msg); }
 
-// =============== screens (everyone, host included) ===============
 function drawTowers(el, list, g) {
   el.innerHTML = "";
   for (const t of list) {
     const d = document.createElement("div");
-    d.className = "tower" + (t.members.includes(myName) && t.name === myTeam ? " mine" : "");
+    d.className = "tower" + (t.name === myTeam ? " mine" : "");
     d.style.setProperty("--goal", g);
     const flag = t.step >= g ? "🏆" : t.power ? "⚡" : "";
     let blocks = "";
     for (let i = 0; i < t.step; i++) blocks += `<div class="blk" style="background:${t.color}"></div>`;
     d.innerHTML = `<div class="flag">${flag}</div><div class="stack">${blocks}</div><div class="tn">${esc(t.name)} ${t.step}/${g}</div>`;
+    d.title = t.members.join(", ");
     el.append(d);
   }
 }
-let stormUntil = 0;
+
+let stormUntil = 0, miniTick = null;
 function handle(m) {
-  if (m.t === "lobby") {
+  if (m.t === "you") { myName = m.name; }
+  else if (m.t === "lobby") {
     show("lobby");
-    $("lobbyTeams").innerHTML = m.teams.map(t => `<div class="team" style="background:${t.color}"><h3>${esc(t.name)}</h3>${t.members.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`).join("");
+    $("lobbyTeams").innerHTML = m.teams.map(t => `<div class="team" style="background:${t.color}"><h3>${esc(t.name)}${t.members.includes(myName) ? " (you)" : ""}</h3>${t.members.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`).join("");
   } else if (m.t === "state") {
     goal = m.goal;
     const mine = m.teams.find(t => t.members.includes(myName));
     if (mine) myTeam = mine.name;
     drawTowers($("towers"), m.teams, m.goal);
-    setTempo(Math.max(...m.teams.map(t => t.step)));
+    setTempo(Math.max(0, ...m.teams.map(t => t.step)));
     $("stormBtn").classList.toggle("hide", !(mine && mine.power && m.teams.length > 1));
   } else if (m.t === "q") {
-    show("play");
+    show("play"); endMiniScreen();
     myTeam = m.team;
-    $("teamLine").innerHTML = `You're on <b style="color:${m.color}">${esc(m.team)}</b>` + (m.solo ? "" : " — your teammates have the other answers, talk it out!");
+    $("teamLine").innerHTML = `You're on <b style="color:${m.color}">${esc(m.team)}</b>` + (m.solo ? "" : " · your teammates have the other answers, talk it out!");
     $("prompt").textContent = m.prompt; $("hint").textContent = m.hint; $("note").textContent = "";
     $("choices").innerHTML = "";
-    if (!m.choices.length) $("note").textContent = "None of the answers are on your screen this time. Help your team find it!";
-    m.choices.forEach((c, k) => {
-      const b = document.createElement("button"); b.className = BTN[(c.i) % 4]; b.textContent = c.text;
+    if (!m.choices.length) $("note").textContent = "None of the answers are on your screen. Help your team find it!";
+    m.choices.forEach((c) => {
+      const b = document.createElement("button"); b.className = BTN[c.i % 4]; b.textContent = c.text;
       b.onclick = () => { for (const x of $("choices").children) x.disabled = true; sendHost({ t: "answer", qid: m.qid, i: c.i }); };
       $("choices").append(b);
     });
@@ -364,7 +495,13 @@ function handle(m) {
   } else if (m.t === "res") {
     for (const x of $("choices").children) x.disabled = true;
     if (m.ok) { $("note").textContent = `${m.by} got it! +1 block`; sfx("right"); if (m.power) { sfx("power"); $("note").textContent += "  ⚡ Storm ready!"; } }
-    else { $("note").textContent = `${m.by} missed. Answer: ${m.answer}`; sfx("wrong"); $("panel").classList.remove("shake"); void $("panel").offsetWidth; $("panel").classList.add("shake"); }
+    else { $("note").textContent = `${m.by} missed. Answer: ${m.answer}`; sfx("wrong"); shake(); }
+  } else if (m.t === "mini") {
+    show("play"); startMiniScreen(m);
+  } else if (m.t === "miniEnd") {
+    endMiniScreen();
+    $("note").textContent = m.ok ? `⭐ ${m.by} won the minigame! +2 blocks` : "Minigame missed. Back to the questions!";
+    m.ok ? sfx("power") : sfx("wrong");
   } else if (m.t === "storm") {
     sfx("storm"); stormUntil = Date.now() + m.secs * 1000; applyStorm();
     $("note").textContent = `🌩 ${m.from} hit you with a Storm!`;
@@ -373,14 +510,69 @@ function handle(m) {
   } else if (m.t === "stormSent") {
     $("note").textContent = `🌩 Storm sent to ${m.to}!`; sfx("storm");
   } else if (m.t === "win") {
-    show("over"); sfx("win");
-    $("winTitle").innerHTML = `<span style="color:${m.color}">${esc(m.team)}</span> reached the clouds and win!`;
+    endMiniScreen(); show("over"); sfx("win");
+    $("winTitle").innerHTML = m.team ? `<span style="color:${m.color}">${esc(m.team)}</span> reached the clouds and win!` : "Game over";
     drawTowers($("finalTowers"), m.teams, m.goal);
-    $("againRow").classList.toggle("hide", !isHost);
   }
 }
-function applyStorm() { $("choices").classList.toggle("storm", Date.now() < stormUntil); }
+function shake() { $("panel").classList.remove("shake"); void $("panel").offsetWidth; $("panel").classList.add("shake"); }
+function applyStorm() { const on = Date.now() < stormUntil; $("choices").classList.toggle("storm", on); $("mini").classList.toggle("storm", on); }
 $("stormBtn").onclick = () => { $("stormBtn").classList.add("hide"); sendHost({ t: "storm" }); };
+
+// ---- minigame screens ----
+function startMiniScreen(m) {
+  sfx("mini"); CHORDS = MINI_CHORDS;
+  $("quiz").classList.add("hide");
+  const box = $("mini"); box.classList.remove("hide"); box.innerHTML = "";
+  $("note").textContent = "Minigame! First teammate to finish wins +2 blocks";
+  box.insertAdjacentHTML("beforeend", `<h2>🎮 ${esc(m.title)}</h2><div class="sub">${esc(m.how)}</div><div class="minitimer"><i id="mbar"></i></div><div id="mbody"></div>`);
+  const end = Date.now() + m.secs * 1000;
+  let done = false;
+  const finish = (ok) => { if (done) return; done = true; sendHost({ t: "miniDone", mid: m.mid, ok }); $("mbody").innerHTML = `<div class="big">${ok ? "Done! ⭐" : "Out of tries, cheer on your team!"}</div>`; };
+  clearInterval(miniTick);
+  miniTick = setInterval(() => { const f = Math.max(0, (end - Date.now()) / (m.secs * 1000)); const bar = $("mbar"); if (bar) bar.style.width = f * 100 + "%"; if (f <= 0) { clearInterval(miniTick); finish(false); } }, 100);
+  const body = $("mbody");
+  if (m.kind === "verse") {
+    let pos = 0, mistakes = 0;
+    body.innerHTML = `<div class="built" id="built"></div><div class="words" id="pool"></div>`;
+    shuffle(m.words.map((w, i) => ({ w, i }))).forEach(({ w, i }) => {
+      const b = document.createElement("button"); b.className = BTN[i % 4]; b.textContent = w;
+      b.onclick = () => {
+        if (w === m.words[pos]) { pos++; b.remove(); $("built").insertAdjacentHTML("beforeend", `<span>${esc(w)}</span>`); sfx("right"); if (pos >= m.words.length) finish(true); }
+        else { mistakes++; sfx("wrong"); shake(); if (mistakes >= 3) finish(false); }
+      };
+      $("pool").append(b);
+    });
+  } else if (m.kind === "tf") {
+    let i = 0, right = 0;
+    const next = () => {
+      if (i >= m.items.length) return finish(right >= 4);
+      const it = m.items[i];
+      body.innerHTML = `<div class="sub">${i + 1} of ${m.items.length} · ${right} right</div><div class="tf">${esc(it.term)}</div><div class="sub" style="font-size:18px;opacity:1">${esc(it.def)}</div><div class="row"><button class="g" id="tBtn">True</button><button class="r" id="fBtn">False</button></div>`;
+      const ans = (v) => { if (v === it.truth) { right++; sfx("right"); } else { sfx("wrong"); shake(); } i++; if (i - right > 1) return finish(false); next(); };
+      $("tBtn").onclick = () => ans(true); $("fBtn").onclick = () => ans(false);
+    };
+    next();
+  } else {
+    let sel = null, matched = 0, mistakes = 0;
+    body.innerHTML = `<div class="match"><div id="mt" style="display:grid;gap:8px"></div><div id="md" style="display:grid;gap:8px"></div></div>`;
+    m.pairs.forEach(([term], i) => { const b = document.createElement("button"); b.className = BTN[i % 4]; b.textContent = term; b.dataset.k = i; b.onclick = () => { for (const x of $("mt").children) x.classList.remove("sel"); b.classList.add("sel"); sel = b; }; $("mt").append(b); });
+    shuffle(m.pairs.map((p, i) => ({ d: p[1], i }))).forEach(({ d, i }) => {
+      const b = document.createElement("button"); b.className = "p"; b.textContent = d;
+      b.onclick = () => {
+        if (!sel) return;
+        if (+sel.dataset.k === i) { sel.classList.add("done"); b.classList.add("done"); sel = null; matched++; sfx("right"); if (matched >= m.pairs.length) finish(true); }
+        else { mistakes++; sfx("wrong"); shake(); if (mistakes >= 3) finish(false); }
+      };
+      $("md").append(b);
+    });
+  }
+  applyStorm();
+}
+function endMiniScreen() {
+  clearInterval(miniTick); CHORDS = [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50]];
+  $("mini").classList.add("hide"); $("mini").innerHTML = ""; $("quiz").classList.remove("hide");
+}
 </script>
 </body>
 </html>
