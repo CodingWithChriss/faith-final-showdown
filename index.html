@@ -530,7 +530,7 @@ function newQ(t) {
   const card = pick(pool);
   t.recent.push(card.t); if (t.recent.length > 30) t.recent.shift();
   const reverse = Math.random() < 0.35;
-  const n = t.members.length >= 3 ? 6 : 4;
+  const n = Math.min(4 * t.members.length, 15); // up to 4 answers each, 15 max per team (like Quizlet Live), so in big teams some get fewer
   const others = shuffle(CARDS.filter(c => c !== card)).slice(0, n - 1);
   const key = reverse ? "t" : "d";
   const opts = shuffle([card, ...others]);
