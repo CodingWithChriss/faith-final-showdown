@@ -99,6 +99,9 @@
   .stand li { display:flex; gap:10px; align-items:center; border:3px solid var(--ink); border-radius:12px; padding:6px 12px; margin:5px 0; background:#fff; font-weight:700; }
   .stand li .who { flex:1; font-weight:500; font-size:15px; }
   .stand li:first-child { background:linear-gradient(#ffe07a,var(--yellow)); }
+  .resume { margin-top:14px; border:4px dashed var(--ink); border-radius:16px; padding:12px; background:#fff7d6; text-align:center; font-weight:700; }
+  .resume .row button { font-size:17px; }
+  .netwarn { position:fixed; top:10px; left:50%; transform:translateX(-50%); background:#ffc93c; color:#16132b; border:4px solid #16132b; border-radius:999px; padding:6px 16px; font-weight:700; z-index:50; }
   .hide { display:none !important; }
   .shake { animation:shake .4s; } @keyframes shake { 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
   @media (max-width:560px){ .choices { grid-template-columns:1fr; } .prompt { font-size:22px; } .match { grid-template-columns:1fr; } }
@@ -123,6 +126,7 @@
       <div class="row"><button class="b" id="joinBtn">Join game</button></div>
       <div class="row"><button class="p" id="hostBtn" style="font-size:16px">I'm the teacher: host a game</button></div>
       <div class="muted" id="homeMsg"></div>
+      <div id="resumeBox"></div>
     </section>
 
     <!-- teacher dashboard -->
@@ -196,6 +200,7 @@
   </div>
 </div>
 
+<div class="netwarn hide" id="netwarn">Connection lost, reconnecting...</div>
 <div class="credit">Founded by <a href="https://mybusinesspreps.com" target="_blank" rel="noopener">MyBusinessPreps</a></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -322,20 +327,26 @@ function toStudents(msg) { for (const id in conns) deliver(id, msg); }
 function toTeam(t, msg) { for (const id of t.members) deliver(id, msg); }
 
 // ===================== teacher =====================
-$("hostBtn").onclick = () => {
+let slots = {}, banned = new Set(), hostCode = "";   // slots: token -> {name, team} so students can rejoin
+const SESSION_MS = 3 * 60 * 60 * 1000;
+$("hostBtn").onclick = () => { localStorage.removeItem("ffsHost"); startHosting(code4(), null); };
+
+function startHosting(code, saved, tries = 0) {
   audio(); startMusic();
-  isHost = true; document.body.classList.add("teacher");
-  const code = code4();
-  $("homeMsg").textContent = "Creating room...";
+  isHost = true; hostCode = code; document.body.classList.add("teacher");
+  $("homeMsg").textContent = saved ? "Reopening your game..." : "Creating room...";
   peer = new Peer(PREFIX + code);
   peer.on("open", (id) => {
     myId = id;
     $("codeShow").textContent = code; $("tCode2").textContent = "Room code: " + code;
-    show("teacher"); makeTeams();
+    show("teacher");
+    if (saved) restoreHost(saved); else makeTeams();
   });
   peer.on("connection", (c) => {
     c.on("data", (m) => hostReceive(c.peer, m));
     c.on("close", () => {
+      if (!players[c.peer]) { delete conns[c.peer]; return; }
+      syncSlots();
       const name = players[c.peer]?.name;
       delete conns[c.peer]; delete players[c.peer];
       for (const t of teams) t.members = t.members.filter(x => x !== c.peer);
@@ -344,9 +355,57 @@ $("hostBtn").onclick = () => {
     });
     conns[c.peer] = c;
   });
-  peer.on("disconnected", () => peer.reconnect());
-  peer.on("error", (e) => { $("homeMsg").textContent = e.type === "unavailable-id" ? "Try again (code taken)." : "Connection problem: " + e.type; });
-};
+  peer.on("disconnected", () => { if (!peer.destroyed) peer.reconnect(); });
+  peer.on("error", (e) => {
+    if (e.type === "unavailable-id" && saved && tries < 25) { // the old page still holds the code for a few seconds
+      $("homeMsg").textContent = "Reopening your game... (waiting for the old page to let go)";
+      peer.destroy(); setTimeout(() => startHosting(code, saved, tries + 1), 3000); return;
+    }
+    $("homeMsg").textContent = e.type === "unavailable-id" ? "Try again (code taken)." : "Connection problem: " + e.type;
+  });
+}
+
+// ---- saving the teacher's game so a reload can pick it back up ----
+function syncSlots() {
+  for (const [id, p] of Object.entries(players)) {
+    const t = teams.find(t => t.members.includes(id));
+    slots[p.token] = { name: p.name, team: t ? t.name : null };
+  }
+}
+function saveHost() {
+  if (!isHost || !hostCode) return;
+  syncSlots();
+  localStorage.ffsHost = JSON.stringify({
+    code: hostCode, ts: Date.now(), mode, goal, miniEvery, running, endsAt, tiles,
+    teamSize: $("teamSize").value, goalSel: $("goal").value, mins: $("mins").value, miniSel: $("miniEvery").value, minis: enabledMinis(),
+    teams: teams.map(t => ({ name: t.name, color: t.color, step: t.step, streak: t.streak, correct: t.correct, power: t.power })),
+    slots, banned: [...banned],
+  });
+}
+function restoreHost(d) {
+  mode = d.mode; goal = d.goal; miniEvery = d.miniEvery; endsAt = d.endsAt; tiles = d.tiles || Array(GRID).fill(-1);
+  slots = d.slots || {}; banned = new Set(d.banned || []);
+  document.querySelectorAll(".mode").forEach(x => x.classList.toggle("sel", x.dataset.mode === mode));
+  $("teamSize").value = d.teamSize; $("goal").value = d.goalSel; $("mins").value = d.mins; $("miniEvery").value = d.miniSel;
+  $("teamSize").classList.toggle("hide", mode === "boat"); $("goal").classList.toggle("hide", mode === "territory"); $("mins").classList.toggle("hide", mode !== "territory");
+  document.querySelectorAll("#miniPick input").forEach(x => (x.checked = d.minis.includes(x.value)));
+  teams = d.teams.map((t, i) => ({ ...newTeam(i), ...t, members: [], q: null }));
+  running = d.running;
+  if (running) {
+    $("tLobby").classList.add("hide"); $("tGame").classList.remove("hide");
+    log("Teacher screen reloaded. Students are rejoining...");
+    if (mode === "territory") startClock();
+    pushState();
+  } else drawLobby();
+}
+function startClock() {
+  clearInterval(clockTimer);
+  clockTimer = setInterval(() => {
+    const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+    $("clock").textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    if (left <= 0) { clearInterval(clockTimer); win(leader()); }
+  }, 250);
+}
 
 function newTeam(i) {
   const [name, color] = TEAM_STYLES[i % TEAM_STYLES.length];
@@ -373,6 +432,7 @@ function drawLobby() {
   $("tTeams").innerHTML = v.map(t => `<div class="team" style="background:${t.color}"><h3>${esc(t.name)}</h3>${t.members.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`).join("");
   toStudents({ t: "lobby", teams: v });
   drawStudents();
+  saveHost();
 }
 
 // ---- teacher tools: rename, move, kick ----
@@ -426,6 +486,7 @@ function kickStudent(id) {
   const name = players[id]?.name; if (!name) return;
   if (!confirm(`Kick ${name} from the game?`)) return;
   deliver(id, { t: "kicked" });
+  banned.add(players[id].token); delete slots[players[id].token];
   const c = conns[id];
   delete conns[id]; delete players[id];
   const t = teams.find(t => t.members.includes(id));
@@ -444,11 +505,30 @@ function hostReceive(from, m) {
   const t = teams.find(t => t.members.includes(from));
   const name = players[from]?.name || "Someone";
   if (m.t === "join") {
-    let nm = String(m.name || "Student").slice(0, 16), k = 2;
-    while (Object.values(players).some(p => p.name === nm)) nm = String(m.name).slice(0, 13) + " " + k++;
-    players[from] = { name: nm };
+    const token = String(m.token || Math.random());
+    if (banned.has(token)) { deliver(from, { t: "kicked" }); setTimeout(() => conns[from]?.close(), 300); return; }
+    // the same student coming back (reload / lost wifi / teacher reloaded): drop any stale copy of them first
+    for (const [pid, p] of Object.entries(players)) if (p.token === token && pid !== from) {
+      for (const x of teams) x.members = x.members.filter(y => y !== pid);
+      delete players[pid]; conns[pid]?.close(); delete conns[pid];
+    }
+    const slot = slots[token];
+    let nm = String((slot && slot.name) || m.name || "Student").slice(0, 16), k = 2;
+    const base = nm;
+    while (Object.values(players).some(p => p.name === nm)) nm = base.slice(0, 13) + " " + k++;
+    players[from] = { name: nm, token };
     deliver(from, { t: "you", name: nm });
     sfx("join");
+    const back = slot && teams.find(x => x.name === slot.team);
+    if (back) {
+      back.members.push(from);
+      if (running) {
+        log(`🔄 ${nm} rejoined ${back.name}`); pushState();
+        if (back.mini) deliver(from, back.mini.msg);
+        else if (!back.q || back.members.length === 1) newQ(back); else sendQ(back);
+      } else drawLobby();
+      return;
+    }
     if (running) {
       let small;
       if (mode === "boat") { small = { ...newTeam(teams.length), name: nm, members: [], color: TEAM_STYLES[teams.length % TEAM_STYLES.length][1] }; teams.push(small); }
@@ -521,6 +601,7 @@ function pushState() {
   toStudents(msg);
   drawBoard($("tTowers"), msg);
   drawStudents();
+  saveHost();
   setTempo(Math.max(0, ...teams.map(t => t.step)));
 }
 
@@ -620,11 +701,7 @@ $("startBtn").onclick = () => {
   clearInterval(clockTimer); $("clock").textContent = "";
   if (mode === "territory") {
     endsAt = Date.now() + +$("mins").value * 60000;
-    clockTimer = setInterval(() => {
-      const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
-      $("clock").textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-      if (left <= 0) { clearInterval(clockTimer); win(leader()); }
-    }, 250);
+    startClock();
   }
   startMusic();
   $("feed").innerHTML = ""; log("Game started! Go go go!");
@@ -634,7 +711,7 @@ $("startBtn").onclick = () => {
 };
 function win(t) {
   if (!running) return;
-  running = false; clearInterval(clockTimer);
+  running = false; clearInterval(clockTimer); saveHost();
   for (const x of teams) { if (x.mini) clearTimeout(x.mini.timer); x.mini = null; }
   sfx("win");
   const v = teams.map(teamView);
@@ -656,23 +733,72 @@ $("againBtn").onclick = () => { $("tOver").classList.add("hide"); $("tGame").cla
 
 // ===================== student =====================
 $("joinBtn").onclick = () => {
-  myName = $("name").value.trim();
+  const name = $("name").value.trim();
   const code = $("joinCode").value.trim().toUpperCase();
   if (code.length !== 4) { $("homeMsg").textContent = "Type the 4-letter room code."; return; }
-  if (!myName) { $("homeMsg").textContent = "Type your name."; return; }
-  localStorage.ffsName = myName;
+  if (!name) { $("homeMsg").textContent = "Type your name."; return; }
+  joinGame(code, name, Math.random().toString(36).slice(2) + Date.now().toString(36));
+};
+
+let joined = false, retries = 0, retryTimer = null, roomCode = "", myToken = "";
+function joinGame(code, name, token) {
+  myName = name; roomCode = code; myToken = token; joined = false; kicked = false;
+  localStorage.ffsName = name;
+  localStorage.ffsPlayer = JSON.stringify({ code, name, token, ts: Date.now() });
   $("muteBtn").classList.add("hide"); // music only plays on the teacher's screen
   $("homeMsg").textContent = "Joining...";
   peer = new Peer();
-  peer.on("open", (id) => {
-    myId = id;
-    hostConn = peer.connect(PREFIX + code, { reliable: true });
-    hostConn.on("open", () => { hostConn.send({ t: "join", name: myName }); show("lobby"); });
-    hostConn.on("data", handle);
-    hostConn.on("close", () => { show("home"); if (!kicked) $("homeMsg").textContent = "The game was closed by the teacher."; });
+  peer.on("open", (id) => { myId = id; connectHost(); });
+  peer.on("disconnected", () => { if (!peer.destroyed) peer.reconnect(); });
+  peer.on("error", (e) => {
+    if (e.type === "peer-unavailable") {
+      if (joined) return scheduleRetry();           // teacher's page is reloading: keep trying
+      $("homeMsg").textContent = "No game with that code."; return;
+    }
+    if (joined) return scheduleRetry();
+    $("homeMsg").textContent = "Connection problem: " + e.type;
   });
-  peer.on("error", (e) => { $("homeMsg").textContent = e.type === "peer-unavailable" ? "No game with that code." : "Connection problem: " + e.type; });
-};
+}
+function connectHost() {
+  const c = peer.connect(PREFIX + roomCode, { reliable: true });
+  c.on("open", () => {
+    hostConn = c; retries = 0; $("netwarn").classList.add("hide");
+    c.send({ t: "join", name: myName, token: myToken });
+    if (!joined) { joined = true; show("lobby"); }
+  });
+  c.on("data", handle);
+  c.on("close", () => {
+    if (c !== hostConn) return;
+    if (kicked) return;
+    $("netwarn").classList.remove("hide");        // lost the teacher: keep the screen, try to get back in
+    scheduleRetry();
+  });
+}
+function scheduleRetry() {
+  clearTimeout(retryTimer);
+  if (++retries > 60) { $("netwarn").classList.add("hide"); show("home"); $("homeMsg").textContent = "Couldn't reach the game. Ask your teacher if it's still running."; showResume(); return; }
+  $("netwarn").classList.remove("hide");
+  retryTimer = setTimeout(() => { if (peer.destroyed) return; if (peer.disconnected) peer.reconnect(); connectHost(); }, 3000);
+}
+
+// ---- rejoin box on the start screen (with a way to skip it) ----
+function showResume() {
+  const box = $("resumeBox"); box.innerHTML = "";
+  const now = Date.now();
+  let pl = null, ho = null;
+  try { pl = JSON.parse(localStorage.ffsPlayer || "null"); } catch {}
+  try { ho = JSON.parse(localStorage.ffsHost || "null"); } catch {}
+  if (pl && now - pl.ts < SESSION_MS) {
+    box.insertAdjacentHTML("beforeend", `<div class="resume">Rejoin game ${esc(pl.code)} as ${esc(pl.name)}?<div class="row"><button class="g" id="rjBtn">Rejoin</button><button class="r" id="rjSkip">Start fresh</button></div></div>`);
+    $("rjBtn").onclick = () => joinGame(pl.code, pl.name, pl.token);
+    $("rjSkip").onclick = () => { localStorage.removeItem("ffsPlayer"); showResume(); };
+  }
+  if (ho && now - ho.ts < SESSION_MS) {
+    box.insertAdjacentHTML("beforeend", `<div class="resume">You were hosting game ${esc(ho.code)}${ho.running ? " (still running)" : ""}.<div class="row"><button class="g" id="rhBtn">Resume hosting</button><button class="r" id="rhSkip">Start a new game</button></div></div>`);
+    $("rhBtn").onclick = () => startHosting(ho.code, ho);
+    $("rhSkip").onclick = () => { localStorage.removeItem("ffsHost"); showResume(); };
+  }
+}
 function sendHost(msg) { hostConn?.open && hostConn.send(msg); }
 
 function winHtml(m) {
@@ -732,7 +858,7 @@ function drawTowers(el, list, g) {
 let stormUntil = 0, miniTick = null, kicked = false;
 function handle(m) {
   if (m.t === "you") { myName = m.name; localStorage.ffsName = m.name; }
-  else if (m.t === "kicked") { kicked = true; endMiniScreen(); show("home"); $("homeMsg").textContent = "The teacher removed you from the game."; }
+  else if (m.t === "kicked") { kicked = true; localStorage.removeItem("ffsPlayer"); $("netwarn").classList.add("hide"); endMiniScreen(); show("home"); $("homeMsg").textContent = "The teacher removed you from the game."; }
   else if (m.t === "lobby") {
     show("lobby");
     $("lobbyTeams").innerHTML = m.teams.map(t => `<div class="team" style="background:${t.color}"><h3>${esc(t.name)}${t.members.includes(myName) ? " (you)" : ""}</h3>${t.members.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`).join("");
@@ -854,6 +980,7 @@ function startMiniScreen(m) {
   }
   applyStorm();
 }
+showResume();
 function endMiniScreen() {
   clearInterval(miniTick); CHORDS = [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50]];
   $("mini").classList.add("hide"); $("mini").innerHTML = ""; $("quiz").classList.remove("hide");
