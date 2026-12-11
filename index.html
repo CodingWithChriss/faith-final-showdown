@@ -3,58 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Faith Final Showdown</title>
+<title>Faith Final Showdown: Tower Rush</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#16132b; --red:#ef4452; --green:#4fd05a; --yellow:#ffc93c; --blue:#3f8cff; --purple:#a64df5; --bg1:#5b3cf0; --bg2:#ff5fa8; }
+  :root { --ink:#16132b; --red:#ef4452; --green:#4fd05a; --yellow:#ffc93c; --blue:#3f8cff; --purple:#a64df5; }
   * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; font-family:Fredoka, system-ui, sans-serif; color:#fff; background:linear-gradient(135deg,var(--bg1),var(--bg2)); display:flex; align-items:center; justify-content:center; padding:16px; }
-  .panel { width:min(760px,100%); background:linear-gradient(#fff,#dfe2f3); color:var(--ink); border:5px solid var(--ink); border-radius:22px; box-shadow:0 8px 0 var(--ink); overflow:hidden; }
-  .head { background:linear-gradient(#ff6b76,var(--red)); border-bottom:5px solid var(--ink); padding:14px 20px; display:flex; align-items:center; gap:12px; }
-  .head h1 { margin:0; font-size:28px; color:#fff; -webkit-text-stroke:1.5px var(--ink); paint-order:stroke fill; }
-  .head .badge { width:40px; height:40px; border:4px solid var(--ink); border-radius:10px; background:#ff9db0; transform:rotate(-8deg); display:grid; place-items:center; font-weight:700; color:#fff; -webkit-text-stroke:1px var(--ink); }
-  .head .right { margin-left:auto; font-weight:700; color:#fff; -webkit-text-stroke:1px var(--ink); paint-order:stroke fill; font-size:20px; }
-  .body { padding:22px; }
+  body { margin:0; min-height:100vh; font-family:Fredoka, system-ui, sans-serif; color:#fff; background:linear-gradient(135deg,#5b3cf0,#ff5fa8); display:flex; align-items:center; justify-content:center; padding:16px; transition:filter .3s; }
+  .panel { width:min(860px,100%); background:linear-gradient(#fff,#dfe2f3); color:var(--ink); border:5px solid var(--ink); border-radius:22px; box-shadow:0 8px 0 var(--ink); overflow:hidden; }
+  .head { background:linear-gradient(#ff6b76,var(--red)); border-bottom:5px solid var(--ink); padding:12px 18px; display:flex; align-items:center; gap:12px; }
+  .head h1 { margin:0; font-size:26px; color:#fff; -webkit-text-stroke:1.5px var(--ink); paint-order:stroke fill; }
+  .badge { width:40px; height:40px; border:4px solid var(--ink); border-radius:10px; background:#ff9db0; transform:rotate(-8deg); display:grid; place-items:center; font-weight:700; color:#fff; -webkit-text-stroke:1px var(--ink); }
+  .head .right { margin-left:auto; display:flex; gap:8px; align-items:center; }
+  .icon { width:44px; height:44px; padding:0; font-size:20px; }
+  .body { padding:20px; }
   input, select { font:inherit; font-size:20px; padding:10px 14px; border:4px solid var(--ink); border-radius:14px; width:100%; outline:none; }
   .row { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
   .row > * { flex:1; min-width:150px; }
   button { font:inherit; font-size:20px; font-weight:700; color:#fff; -webkit-text-stroke:1px var(--ink); paint-order:stroke fill; border:4px solid var(--ink); border-radius:14px; padding:12px 16px; cursor:pointer; box-shadow:0 5px 0 var(--ink); transition:transform .08s; }
   button:active { transform:translateY(4px); box-shadow:0 1px 0 var(--ink); }
-  button:disabled { filter:grayscale(1) brightness(.8); cursor:default; }
+  button:disabled { filter:grayscale(1) brightness(.85); cursor:default; }
   .g { background:linear-gradient(#7be57f,var(--green)); } .b { background:linear-gradient(#73adff,var(--blue)); }
   .y { background:linear-gradient(#ffe07a,var(--yellow)); } .p { background:linear-gradient(#c784ff,var(--purple)); } .r { background:linear-gradient(#ff8a93,var(--red)); }
   .code { font-size:56px; font-weight:700; letter-spacing:8px; text-align:center; color:var(--yellow); -webkit-text-stroke:2.5px var(--ink); paint-order:stroke fill; }
-  .players { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
-  .chip { border:3px solid var(--ink); border-radius:999px; padding:4px 12px; background:#fff; font-weight:700; }
-  .prompt { font-size:30px; font-weight:700; text-align:center; margin:6px 0 4px; }
-  .sub { text-align:center; opacity:.7; margin-bottom:14px; }
+  .big { font-size:26px; font-weight:700; text-align:center; margin:6px 0; }
+  .muted { opacity:.7; font-size:15px; text-align:center; margin-top:10px; }
+  .teams { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin:14px 0; }
+  .team { border:4px solid var(--ink); border-radius:16px; padding:10px; color:#fff; }
+  .team h3 { margin:0 0 6px; -webkit-text-stroke:1px var(--ink); paint-order:stroke fill; }
+  .chip { display:inline-block; border:3px solid var(--ink); border-radius:999px; padding:2px 10px; margin:2px; background:#fff; color:var(--ink); font-weight:700; }
+  /* towers */
+  .towers { display:flex; gap:10px; align-items:flex-end; justify-content:center; height:170px; margin-bottom:14px; padding:8px; border:4px solid var(--ink); border-radius:16px; background:linear-gradient(#8fd3ff,#e9f6ff); }
+  .tower { flex:1; max-width:120px; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
+  .tower .stack { width:70%; display:flex; flex-direction:column-reverse; gap:2px; height:120px; justify-content:flex-start; }
+  .tower .blk { height:calc((120px - 2px * var(--goal)) / var(--goal)); border:2px solid var(--ink); border-radius:4px; }
+  .tower .flag { font-size:20px; height:24px; }
+  .tower .tn { font-weight:700; font-size:14px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .tower.mine .tn { text-decoration:underline; }
+  .prompt { font-size:28px; font-weight:700; text-align:center; margin:4px 0; }
+  .sub { text-align:center; opacity:.75; margin-bottom:10px; }
   .choices { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .choices button { font-size:17px; min-height:96px; text-align:left; line-height:1.25; }
-  .choices button.right { outline:6px solid #fff; background:linear-gradient(#7be57f,var(--green)); }
-  .choices button.wrong { background:linear-gradient(#777,#555); }
-  .timer { height:16px; border:3px solid var(--ink); border-radius:999px; overflow:hidden; background:#fff; margin-bottom:14px; }
-  .timer i { display:block; height:100%; background:linear-gradient(90deg,var(--green),var(--yellow),var(--red)); width:100%; }
-  .board li { display:flex; justify-content:space-between; border:3px solid var(--ink); border-radius:12px; padding:8px 14px; margin:6px 0; background:#fff; font-weight:700; font-size:20px; }
-  .board ol { padding:0; list-style:none; margin:0; }
-  .board li:nth-child(1) { background:linear-gradient(#ffe07a,var(--yellow)); } .board li:nth-child(2) { background:#e6e9f5; } .board li:nth-child(3) { background:#f3c79b; }
-  .big { font-size:26px; font-weight:700; text-align:center; margin:8px 0; }
-  .muted { opacity:.65; font-size:15px; text-align:center; margin-top:10px; }
+  .choices button { font-size:17px; min-height:84px; text-align:left; line-height:1.25; }
+  .choices.storm button { filter:blur(6px) hue-rotate(90deg); pointer-events:none; }
+  .note { text-align:center; font-weight:700; font-size:20px; min-height:30px; margin-top:12px; }
+  .powerRow { display:flex; justify-content:center; margin-top:12px; }
   .hide { display:none !important; }
-  @media (max-width:560px){ .choices { grid-template-columns:1fr; } .prompt { font-size:24px; } }
+  .shake { animation:shake .4s; } @keyframes shake { 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  @media (max-width:560px){ .choices { grid-template-columns:1fr; } .prompt { font-size:22px; } }
 </style>
 </head>
 <body>
-<div class="panel">
-  <div class="head"><div class="badge">F</div><h1>Faith Final Showdown</h1><div class="right" id="hud"></div></div>
+<div class="panel" id="panel">
+  <div class="head">
+    <div class="badge">F</div><h1>Tower Rush</h1>
+    <div class="right"><button class="y icon" id="muteBtn" title="Music on/off">♪</button></div>
+  </div>
   <div class="body">
 
     <section id="home">
-      <div class="big">Race your friends on the Faith 4 final!</div>
+      <div class="big">Faith Final Showdown: Tower Rush</div>
+      <p class="muted" style="margin-top:0">Work with your team to stack a tower to the clouds. Every teammate sees different answers, so talk it out! Wrong answers knock a block off. Get 3 in a row to throw a Storm at the leading team.</p>
       <input id="name" maxlength="16" placeholder="Your name">
-      <div class="row">
-        <button class="g" id="hostBtn">Host a game</button>
-      </div>
+      <div class="row"><button class="g" id="hostBtn">Host a game</button></div>
       <div class="row">
         <input id="joinCode" maxlength="4" placeholder="Room code" style="text-transform:uppercase">
         <button class="b" id="joinBtn">Join</button>
@@ -63,31 +73,32 @@
     </section>
 
     <section id="lobby" class="hide">
-      <div class="sub">Room code: friends go to this page and type it in</div>
+      <div class="sub">Room code: friends open this page and type it in</div>
       <div class="code" id="codeShow">----</div>
-      <div class="players" id="players"></div>
+      <div class="teams" id="lobbyTeams"></div>
       <div id="hostOpts" class="hide">
         <div class="row">
-          <select id="rounds"><option value="10">10 questions</option><option value="15" selected>15 questions</option><option value="20">20 questions</option><option value="30">30 questions</option></select>
-          <select id="secs"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option></select>
+          <select id="teamCount"><option value="2">2 teams</option><option value="3">3 teams</option><option value="4">4 teams</option><option value="0" selected>Auto teams (about 3 each)</option></select>
+          <select id="goal"><option value="8">8 blocks</option><option value="12" selected>12 blocks</option><option value="16">16 blocks</option></select>
         </div>
-        <div class="row"><button class="g" id="startBtn">Start!</button></div>
+        <div class="row"><button class="p" id="shuffleBtn">Shuffle teams</button><button class="g" id="startBtn">Start!</button></div>
       </div>
       <div class="muted" id="lobbyMsg">Waiting for the host to start...</div>
     </section>
 
-    <section id="question" class="hide">
-      <div class="timer"><i id="bar"></i></div>
-      <div class="sub" id="qnum"></div>
+    <section id="play" class="hide">
+      <div class="towers" id="towers"></div>
+      <div class="sub" id="teamLine"></div>
       <div class="prompt" id="prompt"></div>
-      <div class="sub" id="qhint"></div>
+      <div class="sub" id="hint"></div>
       <div class="choices" id="choices"></div>
-      <div class="big" id="result"></div>
+      <div class="note" id="note"></div>
+      <div class="powerRow"><button class="p hide" id="stormBtn">Throw a Storm!</button></div>
     </section>
 
-    <section id="scores" class="hide board">
-      <div class="big" id="scoresTitle">Leaderboard</div>
-      <ol id="boardList"></ol>
+    <section id="over" class="hide">
+      <div class="big" id="winTitle"></div>
+      <div class="towers" id="finalTowers"></div>
       <div class="row hide" id="againRow"><button class="p" id="againBtn">Play again</button></div>
     </section>
 
@@ -98,117 +109,205 @@
 <script src="cards.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-const COLORS = ["r", "b", "y", "g"];
-const PREFIX = "faith-final-showdown-";
-let peer, isHost = false, myId = null, myName = "";
-let conns = {};            // host: peerId -> conn
-let hostConn = null;       // client: conn to host
-let players = {};          // host: id -> {name, score, streak}
-let game = null;           // host state
-let answered = false, timerRAF = null;
+const PREFIX = "faith-tower-rush-";
+const TEAM_STYLES = [
+  { name: "Lions", color: "#ef4452" }, { name: "Eagles", color: "#3f8cff" },
+  { name: "Doves", color: "#4fd05a" }, { name: "Lambs", color: "#a64df5" },
+  { name: "Arks", color: "#ff9a2e" }, { name: "Stars", color: "#e3b400" },
+];
+const BTN = ["r", "b", "y", "g"];
 
-function show(id) { for (const s of ["home","lobby","question","scores"]) $(s).classList.toggle("hide", s !== id); }
-function code4() { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ"; return Array.from({length:4}, () => a[Math.floor(Math.random()*a.length)]).join(""); }
-function shuffle(a) { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function esc(s) { const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+let peer, isHost = false, myId = null, myName = "";
+let conns = {}, hostConn = null;
+let players = {};   // host: id -> {name}
+let teams = [];     // host: [{name,color,members,step,streak,power,q,lock,recent}]
+let goal = 12, running = false;
+let myTeam = null;  // client-side team index
+
+function show(id) { for (const s of ["home", "lobby", "play", "over"]) $(s).classList.toggle("hide", s !== id); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function code4() { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ"; return Array.from({ length: 4 }, () => a[Math.floor(Math.random() * a.length)]).join(""); }
 function getName() { const n = $("name").value.trim(); if (!n) { $("homeMsg").textContent = "Type your name first."; return null; } localStorage.ffsName = n; return n; }
 $("name").value = localStorage.ffsName || "";
 
-// ---------- messaging ----------
-function broadcast(msg) { for (const c of Object.values(conns)) if (c.open) c.send(msg); handle(msg); }
+// =============== music + sound (made live with Web Audio, no files) ===============
+let ac = null, master = null, musicOn = localStorage.ffsMusic !== "off", seqTimer = null, step16 = 0, tempo = 118, nextT = 0;
+function audio() {
+  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.18; master.connect(ac.destination); }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function tone(freq, t, dur, type = "square", vol = 0.5, slide = 0) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(t, dur, vol = 0.3) {
+  const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+  f.type = "highpass"; f.frequency.value = 6000; s.buffer = b;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t);
+}
+const N = (n) => 440 * Math.pow(2, (n - 69) / 12);
+// original upbeat loop: I - vi - IV - V in C, bass + arpeggio + hats
+const CHORDS = [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50]];
+const ARP = [0, 1, 2, 1, 0, 2, 1, 2];
+function schedule() {
+  const spb = 60 / tempo / 4;
+  while (nextT < ac.currentTime + 0.15) {
+    const bar = Math.floor(step16 / 16) % 4, s = step16 % 16, ch = CHORDS[bar];
+    if (s % 4 === 0) tone(N(ch[0] - 12), nextT, spb * 3, "triangle", 0.7);
+    if (s % 2 === 0) tone(N(ch[ARP[(s / 2) % 8]] + 24), nextT, spb * 1.5, "square", 0.12);
+    if (s % 4 === 2) noise(nextT, 0.05, 0.12);
+    if (s === 0 || s === 8) tone(110, nextT, 0.12, "sine", 0.6, 0.4);
+    if (bar === 3 && s === 12) tone(N(ch[2] + 36), nextT, spb * 4, "triangle", 0.15);
+    nextT += spb; step16++;
+  }
+}
+function startMusic() { if (!musicOn) return; audio(); if (seqTimer) return; nextT = ac.currentTime + 0.05; seqTimer = setInterval(schedule, 40); }
+function stopMusic() { clearInterval(seqTimer); seqTimer = null; }
+function sfx(kind) {
+  if (!ac) return; const t = ac.currentTime;
+  if (kind === "right") { tone(N(76), t, 0.12, "square", 0.3); tone(N(83), t + 0.08, 0.2, "square", 0.3); }
+  if (kind === "wrong") { tone(160, t, 0.35, "sawtooth", 0.35, 0.5); }
+  if (kind === "power") { for (let i = 0; i < 5; i++) tone(N(72 + i * 4), t + i * 0.06, 0.12, "square", 0.25); }
+  if (kind === "storm") { noise(t, 0.8, 0.4); tone(90, t, 0.8, "sawtooth", 0.3, 0.5); }
+  if (kind === "win") { [72, 76, 79, 84, 79, 84].forEach((n, i) => tone(N(n), t + i * 0.14, 0.3, "square", 0.3)); }
+}
+function updateMute() { $("muteBtn").textContent = musicOn ? "♪" : "✕"; $("muteBtn").className = (musicOn ? "y" : "r") + " icon"; }
+$("muteBtn").onclick = () => { musicOn = !musicOn; localStorage.ffsMusic = musicOn ? "on" : "off"; updateMute(); musicOn ? startMusic() : stopMusic(); };
+updateMute();
+function setTempo(maxStep) { tempo = 118 + Math.round(30 * Math.min(1, maxStep / goal)); }
+
+// =============== networking helpers ===============
+function deliver(id, msg) { if (id === myId) handle(msg); else if (conns[id]?.open) conns[id].send(msg); }
+function broadcast(msg) { deliver(myId, msg); for (const id in conns) deliver(id, msg); }
 function sendHost(msg) { if (isHost) hostReceive(myId, msg); else hostConn.send(msg); }
 
-// ---------- host ----------
+// =============== host ===============
 $("hostBtn").onclick = () => {
   myName = getName(); if (!myName) return;
+  audio(); startMusic();
   isHost = true;
   const code = code4();
   $("homeMsg").textContent = "Creating room...";
   peer = new Peer(PREFIX + code);
   peer.on("open", (id) => {
-    myId = id;
-    players[id] = { name: myName, score: 0, streak: 0 };
+    myId = id; players[id] = { name: myName };
     $("codeShow").textContent = code;
     $("hostOpts").classList.remove("hide");
     $("lobbyMsg").textContent = "Start when everyone's in. You play too!";
-    show("lobby"); pushLobby();
+    show("lobby"); makeTeams();
   });
   peer.on("connection", (c) => {
     c.on("data", (m) => hostReceive(c.peer, m));
-    c.on("close", () => { delete conns[c.peer]; delete players[c.peer]; pushLobby(); });
+    c.on("close", () => { delete conns[c.peer]; delete players[c.peer]; for (const t of teams) t.members = t.members.filter(x => x !== c.peer); if (!running) makeTeams(); else pushState(); });
     conns[c.peer] = c;
   });
   peer.on("error", (e) => { $("homeMsg").textContent = e.type === "unavailable-id" ? "Try again (code taken)." : "Connection problem: " + e.type; });
 };
 
-function pushLobby() { broadcast({ t: "lobby", players: Object.values(players).map(p => p.name) }); }
+function makeTeams() {
+  const ids = shuffle(Object.keys(players));
+  let n = +$("teamCount").value || Math.max(2, Math.round(ids.length / 3));
+  n = Math.max(1, Math.min(n, ids.length, 6));
+  const styles = shuffle(TEAM_STYLES).slice(0, n);
+  teams = styles.map(s => ({ ...s, members: [], step: 0, streak: 0, power: false, q: null, lock: false, recent: [] }));
+  ids.forEach((id, i) => teams[i % n].members.push(id));
+  pushLobby();
+}
+function pushLobby() { broadcast({ t: "lobby", teams: teams.map(t => ({ name: t.name, color: t.color, members: t.members.map(id => players[id]?.name || "?") })) }); }
+$("shuffleBtn").onclick = makeTeams;
+$("teamCount").onchange = makeTeams;
 
 function hostReceive(from, m) {
   if (m.t === "join") {
-    if (game && game.phase !== "over") { conns[from]?.send({ t: "msg", text: "Game already started, wait for the next one." }); }
-    players[from] = { name: String(m.name).slice(0,16), score: 0, streak: 0 };
-    pushLobby();
-  } else if (m.t === "answer" && game && game.phase === "q" && players[from] && !(from in game.answers)) {
-    game.answers[from] = { idx: m.idx, at: Date.now() };
-    if (Object.keys(game.answers).length >= Object.keys(players).length) endQuestion();
+    players[from] = { name: String(m.name).slice(0, 16) };
+    if (running) { const t = teams.reduce((a, b) => a.members.length <= b.members.length ? a : b); t.members.push(from); pushState(); sendQ(t); }
+    else makeTeams();
+  } else if (m.t === "answer" && running) {
+    const t = teams.find(t => t.members.includes(from));
+    if (!t || t.lock || !t.q || m.qid !== t.q.id) return;
+    t.lock = true;
+    const name = players[from]?.name || "Someone";
+    if (m.i === t.q.correct) {
+      t.step++; t.streak++;
+      let power = false;
+      if (t.streak % 3 === 0 && !t.power) { t.power = true; power = true; }
+      for (const id of t.members) deliver(id, { t: "res", ok: true, by: name, power });
+      pushState();
+      if (t.step >= goal) return win(t);
+      setTimeout(() => newQ(t), 900);
+    } else {
+      t.step = Math.max(0, t.step - 1); t.streak = 0;
+      for (const id of t.members) deliver(id, { t: "res", ok: false, by: name, answer: t.q.answer });
+      pushState();
+      setTimeout(() => newQ(t), 2600);
+    }
+  } else if (m.t === "storm" && running) {
+    const t = teams.find(t => t.members.includes(from));
+    if (!t || !t.power) return;
+    const others = teams.filter(o => o !== t);
+    if (!others.length) return;
+    const target = others.reduce((a, b) => (b.step > a.step ? b : a));
+    t.power = false;
+    for (const id of target.members) deliver(id, { t: "storm", from: t.name, secs: 5 });
+    for (const id of t.members) deliver(id, { t: "stormSent", to: target.name });
+    pushState();
   }
+}
+
+function pushState() {
+  broadcast({ t: "state", goal, teams: teams.map(t => ({ name: t.name, color: t.color, step: t.step, power: t.power, members: t.members.map(id => players[id]?.name || "?") })) });
+}
+
+function newQ(t) {
+  if (!running) return;
+  let pool = CARDS.filter(c => !t.recent.includes(c.t));
+  const card = pool[Math.floor(Math.random() * pool.length)];
+  t.recent.push(card.t); if (t.recent.length > 25) t.recent.shift();
+  const reverse = Math.random() < 0.35;
+  const n = t.members.length >= 3 ? 6 : 4;
+  const others = shuffle(CARDS.filter(c => c !== card)).slice(0, n - 1);
+  const key = reverse ? "t" : "d";
+  const opts = shuffle([card, ...others]);
+  t.q = { id: Math.random().toString(36).slice(2), prompt: reverse ? card.d : card.t, hint: reverse ? "Which term is it?" : "Find the matching answer",
+          choices: opts.map(o => o[key]), correct: opts.indexOf(card), answer: card[key] };
+  t.lock = false;
+  sendQ(t);
+}
+function sendQ(t) {
+  if (!t.q) return;
+  // split the answers between teammates: each person only sees some of them
+  const idx = shuffle(t.q.choices.map((_, i) => i));
+  t.members.forEach((id, j) => {
+    const mine = idx.filter((_, k) => k % t.members.length === j);
+    deliver(id, { t: "q", qid: t.q.id, prompt: t.q.prompt, hint: t.q.hint, choices: mine.map(i => ({ i, text: t.q.choices[i] })), team: t.name, color: t.color, solo: t.members.length === 1 });
+  });
 }
 
 $("startBtn").onclick = () => {
-  const rounds = +$("rounds").value, secs = +$("secs").value;
-  for (const p of Object.values(players)) { p.score = 0; p.streak = 0; }
-  game = { deck: shuffle(CARDS).slice(0, Math.min(rounds, CARDS.length)), i: -1, secs, phase: "q", answers: {} };
-  nextQuestion();
+  if (!teams.length) return;
+  goal = +$("goal").value; running = true;
+  for (const t of teams) { t.step = 0; t.streak = 0; t.power = false; t.recent = []; }
+  pushState();
+  for (const t of teams) newQ(t);
 };
-
-function makeQuestion(card) {
-  const reverse = Math.random() < 0.35; // sometimes show the definition and ask for the term
-  const others = shuffle(CARDS.filter(c => c !== card)).slice(0, 3);
-  const key = reverse ? "t" : "d";
-  const opts = shuffle([card, ...others]);
-  return { prompt: reverse ? card.d : card.t, hint: reverse ? "Which term matches?" : "Pick the right answer",
-           choices: opts.map(o => o[key]), correct: opts.indexOf(card) };
+function win(t) {
+  running = false;
+  broadcast({ t: "win", team: t.name, color: t.color, goal, teams: teams.map(x => ({ name: x.name, color: x.color, step: x.step, members: x.members.map(id => players[id]?.name || "?") })) });
 }
+$("againBtn").onclick = () => { show("lobby"); makeTeams(); };
 
-function nextQuestion() {
-  game.i++;
-  if (game.i >= game.deck.length) return finish();
-  game.q = makeQuestion(game.deck[game.i]);
-  game.answers = {}; game.phase = "q"; game.start = Date.now();
-  broadcast({ t: "q", n: game.i + 1, total: game.deck.length, prompt: game.q.prompt, hint: game.q.hint, choices: game.q.choices, secs: game.secs });
-  clearTimeout(game.timer);
-  game.timer = setTimeout(endQuestion, game.secs * 1000 + 300);
-}
-
-function endQuestion() {
-  if (game.phase !== "q") return;
-  game.phase = "reveal"; clearTimeout(game.timer);
-  const gains = {};
-  for (const [id, p] of Object.entries(players)) {
-    const a = game.answers[id];
-    if (a && a.idx === game.q.correct) {
-      const left = Math.max(0, 1 - (a.at - game.start) / (game.secs * 1000));
-      p.streak++;
-      const g = Math.round(500 + 500 * left) + Math.min(p.streak - 1, 5) * 100;
-      p.score += g; gains[id] = g;
-    } else { p.streak = 0; gains[id] = 0; }
-  }
-  const board = Object.entries(players).map(([id, p]) => ({ id, name: p.name, score: p.score, gain: gains[id], streak: p.streak })).sort((a,b) => b.score - a.score);
-  broadcast({ t: "reveal", correct: game.q.correct, board });
-  setTimeout(() => broadcast({ t: "board", board, last: false }), 2200);
-  setTimeout(nextQuestion, 6000);
-}
-
-function finish() {
-  game.phase = "over";
-  const board = Object.entries(players).map(([id, p]) => ({ id, name: p.name, score: p.score })).sort((a,b) => b.score - a.score);
-  broadcast({ t: "board", board, last: true });
-}
-$("againBtn").onclick = () => { show("lobby"); pushLobby(); };
-
-// ---------- client ----------
+// =============== client ===============
 $("joinBtn").onclick = () => {
   myName = getName(); if (!myName) return;
+  audio(); startMusic();
   const code = $("joinCode").value.trim().toUpperCase();
   if (code.length !== 4) { $("homeMsg").textContent = "Room codes are 4 letters."; return; }
   $("homeMsg").textContent = "Joining...";
@@ -223,41 +322,65 @@ $("joinBtn").onclick = () => {
   peer.on("error", (e) => { $("homeMsg").textContent = e.type === "peer-unavailable" ? "No room with that code." : "Connection problem: " + e.type; });
 };
 
-// ---------- shared screen logic ----------
-function handle(m) {
-  if (m.t === "lobby") {
-    $("players").innerHTML = m.players.map(n => `<span class="chip">${esc(n)}</span>`).join("");
-    if (!isHost || !game || game.phase === "over") { if ($("question").classList.contains("hide") || isHost) {} }
-  } else if (m.t === "msg") {
-    $("lobbyMsg").textContent = m.text;
-  } else if (m.t === "q") {
-    answered = false; show("question");
-    $("qnum").textContent = `Question ${m.n} of ${m.total}`;
-    $("prompt").textContent = m.prompt; $("qhint").textContent = m.hint; $("result").textContent = "";
-    $("choices").innerHTML = "";
-    m.choices.forEach((c, i) => {
-      const b = document.createElement("button"); b.className = COLORS[i]; b.textContent = c;
-      b.onclick = () => { if (answered) return; answered = true; b.style.outline = "6px solid #16132b";
-        for (const x of $("choices").children) x.disabled = x !== b; $("result").textContent = "Locked in!"; sendHost({ t: "answer", idx: i }); };
-      $("choices").append(b);
-    });
-    const end = performance.now() + m.secs * 1000;
-    cancelAnimationFrame(timerRAF);
-    const tick = () => { const f = Math.max(0, (end - performance.now()) / (m.secs * 1000)); $("bar").style.width = (f * 100) + "%"; if (f > 0) timerRAF = requestAnimationFrame(tick); else if (!answered) { answered = true; for (const x of $("choices").children) x.disabled = true; $("result").textContent = "Time's up!"; } };
-    tick();
-  } else if (m.t === "reveal") {
-    cancelAnimationFrame(timerRAF);
-    [...$("choices").children].forEach((b, i) => { b.disabled = true; b.classList.add(i === m.correct ? "right" : "wrong"); });
-    const me = m.board.find(r => r.id === myId);
-    $("result").textContent = me && me.gain ? `Correct! +${me.gain}${me.streak > 1 ? "  (streak " + me.streak + ")" : ""}` : "Not this time";
-    $("hud").textContent = me ? me.score + " pts" : "";
-  } else if (m.t === "board") {
-    show("scores");
-    $("scoresTitle").textContent = m.last ? `${m.board[0]?.name || "Nobody"} wins!` : "Leaderboard";
-    $("boardList").innerHTML = m.board.map((r, i) => `<li><span>${i + 1}. ${esc(r.name)}${r.id === myId ? " (you)" : ""}</span><span>${r.score}</span></li>`).join("");
-    $("againRow").classList.toggle("hide", !(m.last && isHost));
+// =============== screens (everyone, host included) ===============
+function drawTowers(el, list, g) {
+  el.innerHTML = "";
+  for (const t of list) {
+    const d = document.createElement("div");
+    d.className = "tower" + (t.members.includes(myName) && t.name === myTeam ? " mine" : "");
+    d.style.setProperty("--goal", g);
+    const flag = t.step >= g ? "🏆" : t.power ? "⚡" : "";
+    let blocks = "";
+    for (let i = 0; i < t.step; i++) blocks += `<div class="blk" style="background:${t.color}"></div>`;
+    d.innerHTML = `<div class="flag">${flag}</div><div class="stack">${blocks}</div><div class="tn">${esc(t.name)} ${t.step}/${g}</div>`;
+    el.append(d);
   }
 }
+let stormUntil = 0;
+function handle(m) {
+  if (m.t === "lobby") {
+    show("lobby");
+    $("lobbyTeams").innerHTML = m.teams.map(t => `<div class="team" style="background:${t.color}"><h3>${esc(t.name)}</h3>${t.members.map(n => `<span class="chip">${esc(n)}</span>`).join("")}</div>`).join("");
+  } else if (m.t === "state") {
+    goal = m.goal;
+    const mine = m.teams.find(t => t.members.includes(myName));
+    if (mine) myTeam = mine.name;
+    drawTowers($("towers"), m.teams, m.goal);
+    setTempo(Math.max(...m.teams.map(t => t.step)));
+    $("stormBtn").classList.toggle("hide", !(mine && mine.power && m.teams.length > 1));
+  } else if (m.t === "q") {
+    show("play");
+    myTeam = m.team;
+    $("teamLine").innerHTML = `You're on <b style="color:${m.color}">${esc(m.team)}</b>` + (m.solo ? "" : " — your teammates have the other answers, talk it out!");
+    $("prompt").textContent = m.prompt; $("hint").textContent = m.hint; $("note").textContent = "";
+    $("choices").innerHTML = "";
+    if (!m.choices.length) $("note").textContent = "None of the answers are on your screen this time. Help your team find it!";
+    m.choices.forEach((c, k) => {
+      const b = document.createElement("button"); b.className = BTN[(c.i) % 4]; b.textContent = c.text;
+      b.onclick = () => { for (const x of $("choices").children) x.disabled = true; sendHost({ t: "answer", qid: m.qid, i: c.i }); };
+      $("choices").append(b);
+    });
+    applyStorm();
+  } else if (m.t === "res") {
+    for (const x of $("choices").children) x.disabled = true;
+    if (m.ok) { $("note").textContent = `${m.by} got it! +1 block`; sfx("right"); if (m.power) { sfx("power"); $("note").textContent += "  ⚡ Storm ready!"; } }
+    else { $("note").textContent = `${m.by} missed. Answer: ${m.answer}`; sfx("wrong"); $("panel").classList.remove("shake"); void $("panel").offsetWidth; $("panel").classList.add("shake"); }
+  } else if (m.t === "storm") {
+    sfx("storm"); stormUntil = Date.now() + m.secs * 1000; applyStorm();
+    $("note").textContent = `🌩 ${m.from} hit you with a Storm!`;
+    document.body.style.filter = "brightness(.6) saturate(.5)";
+    setTimeout(() => { document.body.style.filter = ""; applyStorm(); }, m.secs * 1000);
+  } else if (m.t === "stormSent") {
+    $("note").textContent = `🌩 Storm sent to ${m.to}!`; sfx("storm");
+  } else if (m.t === "win") {
+    show("over"); sfx("win");
+    $("winTitle").innerHTML = `<span style="color:${m.color}">${esc(m.team)}</span> reached the clouds and win!`;
+    drawTowers($("finalTowers"), m.teams, m.goal);
+    $("againRow").classList.toggle("hide", !isHost);
+  }
+}
+function applyStorm() { $("choices").classList.toggle("storm", Date.now() < stormUntil); }
+$("stormBtn").onclick = () => { $("stormBtn").classList.add("hide"); sendHost({ t: "storm" }); };
 </script>
 </body>
 </html>
