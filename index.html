@@ -125,7 +125,7 @@
           <button type="button" class="mode" data-mode="boat"><b>⛵ Boat Race</b><span>Everyone races on their own. Right answers sail you forward, wrong ones spin you in a whirlpool.</span></button>
         </div>
         <div class="row">
-          <select id="teamSize"><option value="2">Teams of 2</option><option value="3" selected>Teams of 3</option><option value="4">Teams of 4</option><option value="5">Teams of 5</option></select>
+          <select id="teamSize"><option value="2">Teams of 2</option><option value="3">Teams of 3</option><option value="34" selected>Teams of 3-4</option><option value="4">Teams of 4</option><option value="5">Teams of 5</option></select>
           <select id="goal"><option value="10">Short race (10)</option><option value="15" selected>Medium race (15)</option><option value="20">Long race (20)</option></select>
           <select id="mins" class="hide"><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="8">8 minutes</option></select>
           <select id="miniEvery"><option value="3">Minigame every 3 right answers</option><option value="4" selected>Minigame every 4 right answers</option><option value="5">Minigame every 5 right answers</option><option value="0">No minigames</option></select>
@@ -339,7 +339,8 @@ function makeTeams() {
     teams = ids.map((id, i) => ({ ...newTeam(i), name: players[id].name, members: [id], color: TEAM_STYLES[i % TEAM_STYLES.length][1] }));
     return drawLobby();
   }
-  const n = Math.max(1, Math.ceil(ids.length / +$("teamSize").value));
+  const size = $("teamSize").value === "34" ? 4 : +$("teamSize").value; // 3-4: as few teams of 4 as possible, the rest get 3
+  const n = Math.max(1, Math.ceil(ids.length / size));
   const order = shuffle([...Array(n).keys()]);
   teams = order.map(newTeam);
   ids.forEach((id, i) => teams[i % n].members.push(id));
